@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI/ML Math Cheat Sheet Viewer</title>
+  <title>AI/ML Math Cheat Sheet Viewer (Legal Landscape)</title>
 
   <!-- KaTeX CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
@@ -15,15 +15,22 @@
   <script src="https://cdn.jsdelivr.net/npm/marked-katex-extension/lib/index.umd.js"></script>
 
   <style>
+    /* Print Setup for Legal - Landscape */
+    @page {
+      size: legal landscape;
+      margin: 0.4in;
+    }
+
     :root {
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
       --card-bg: #ffffff;
       --text: #1e293b;
       --text-muted: #64748b;
       --border: #e2e8f0;
-      --code-bg: #f1f5f9;
+      --code-bg: #f8fafc;
+      --content-font-size: 15px;
     }
 
     * {
@@ -36,8 +43,8 @@
       background-color: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      line-height: 1.7;
-      font-size: 16px;
+      line-height: 1.65;
+      font-size: 15px;
     }
 
     /* Top navigation header */
@@ -45,14 +52,15 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 0.75rem 1.5rem;
+      padding: 0.65rem 1.5rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
+      flex-wrap: wrap;
     }
 
     .top-nav .nav-left {
@@ -65,8 +73,8 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      padding: 0.4rem 0.8rem;
-      font-size: 0.875rem;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--primary);
       background: #eff6ff;
@@ -82,20 +90,66 @@
     }
 
     .top-nav .nav-title {
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.95rem;
-      color: var(--text-muted);
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge-landscape {
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+      border: 1px solid #c7d2fe;
+      text-transform: uppercase;
     }
 
     .top-nav .nav-actions {
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .segmented-control button {
+      border: none;
+      background: transparent;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .segmented-control button:hover {
+      color: #0f172a;
+    }
+
+    .segmented-control button.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
     .nav-btn {
-      padding: 0.4rem 0.8rem;
-      font-size: 0.85rem;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.82rem;
       font-weight: 500;
       border-radius: 6px;
       border: 1px solid var(--border);
@@ -109,80 +163,135 @@
     }
 
     .nav-btn:hover {
-      background: var(--code-bg);
+      background: #f8fafc;
+      border-color: #cbd5e1;
     }
 
-    /* Main Container */
+    /* Container Modes */
+    /* Mode 1: Legal Landscape (Default) */
     .container {
-      max-width: 900px;
-      margin: 2rem auto 4rem auto;
-      padding: 0 1.25rem;
+      margin: 1.5rem auto 3rem auto;
+      padding: 0 1.5rem;
+      transition: max-width 0.25s ease-in-out;
+    }
+
+    .container.mode-landscape {
+      max-width: 1420px; /* Expansive Legal 14in aspect ratio on desktop */
+      width: 96%;
+    }
+
+    .container.mode-portrait {
+      max-width: 880px; /* Standard A4 / Letter portrait width */
+      width: 92%;
+    }
+
+    .container.mode-full {
+      max-width: 98%;
+      width: 98%;
     }
 
     .content-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2.5rem;
-      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+      border-radius: 10px;
+      padding: 2.2rem 3rem;
+      box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.06);
+      min-height: 820px; /* Legal Landscape proportion */
     }
 
-    /* Markdown Styling */
+    /* Multi-column Cheat Sheet Layout for Legal Landscape */
+    .content-card.columns-view #content {
+      column-count: 2;
+      column-gap: 2.75rem;
+      column-rule: 1px solid #e2e8f0;
+    }
+
+    .content-card.columns-view #content > h1,
+    .content-card.columns-view #content > p:first-of-type,
+    .content-card.columns-view #content > h2,
+    .content-card.columns-view #content > hr {
+      column-span: all;
+    }
+
+    .content-card.columns-view #content h3,
+    .content-card.columns-view #content h4,
+    .content-card.columns-view #content ul,
+    .content-card.columns-view #content ol,
+    .content-card.columns-view #content pre,
+    .content-card.columns-view #content table,
+    .content-card.columns-view #content blockquote,
+    .content-card.columns-view #content .katex-display {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Typography & Content Styles */
+    #content {
+      font-size: var(--content-font-size);
+    }
+
     h1, h2, h3, h4, h5, h6 {
       color: #0f172a;
       font-weight: 700;
-      line-height: 1.3;
-      margin-top: 1.8em;
-      margin-bottom: 0.6em;
+      line-height: 1.25;
+      margin-top: 1.6em;
+      margin-bottom: 0.5em;
     }
 
     h1 {
-      font-size: 2rem;
+      font-size: 1.85rem;
       margin-top: 0;
-      padding-bottom: 0.6rem;
+      padding-bottom: 0.5rem;
       border-bottom: 2px solid var(--border);
     }
 
     h2 {
-      font-size: 1.45rem;
-      padding-bottom: 0.4rem;
+      font-size: 1.35rem;
+      padding-bottom: 0.35rem;
       border-bottom: 1px solid var(--border);
+      color: #1e3a8a;
     }
 
     h3 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
+      color: #0f172a;
+      background: #f8fafc;
+      padding: 0.35rem 0.65rem;
+      border-left: 3px solid var(--primary);
+      border-radius: 0 4px 4px 0;
+      margin-top: 1.4rem;
     }
 
     p {
-      margin: 0.85rem 0;
+      margin: 0.75rem 0;
     }
 
     ul, ol {
-      padding-left: 1.5rem;
-      margin: 0.85rem 0;
+      padding-left: 1.4rem;
+      margin: 0.75rem 0;
     }
 
     li {
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.35rem;
     }
 
     hr {
       border: 0;
       height: 1px;
       background: var(--border);
-      margin: 2rem 0;
+      margin: 1.8rem 0;
     }
 
     table {
       border-collapse: collapse;
       width: 100%;
-      margin: 1.5rem 0;
-      font-size: 0.95rem;
+      margin: 1.25rem 0;
+      font-size: 0.9em;
     }
 
     th, td {
       border: 1px solid var(--border);
-      padding: 0.65rem 0.85rem;
+      padding: 0.55rem 0.75rem;
       text-align: left;
       vertical-align: top;
     }
@@ -194,7 +303,7 @@
     }
 
     tr:nth-child(even) td {
-      background: #fcfcfd;
+      background: #fafbfc;
     }
 
     /* Code Blocks */
@@ -202,7 +311,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
       font-size: 0.88em;
       background-color: var(--code-bg);
-      padding: 0.18em 0.4em;
+      padding: 0.15em 0.38em;
       border-radius: 4px;
       border: 1px solid #e2e8f0;
       color: #0f172a;
@@ -211,11 +320,11 @@
     pre {
       background-color: #0f172a;
       color: #f8fafc;
-      padding: 1.1rem 1.25rem;
+      padding: 0.9rem 1.1rem;
       overflow-x: auto;
-      border-radius: 8px;
-      margin: 1.2rem 0;
-      line-height: 1.5;
+      border-radius: 6px;
+      margin: 1rem 0;
+      line-height: 1.45;
     }
 
     pre code {
@@ -223,14 +332,13 @@
       border: none;
       padding: 0;
       color: inherit;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
     }
 
     blockquote {
-      border-left: 4px solid var(--primary);
-      padding-left: 1rem;
-      margin-left: 0;
-      margin-right: 0;
+      border-left: 3px solid var(--primary);
+      padding-left: 0.85rem;
+      margin: 0.85rem 0;
       color: #475569;
       font-style: italic;
     }
@@ -239,12 +347,12 @@
     .katex-display {
       overflow-x: auto;
       overflow-y: hidden;
-      padding: 0.6rem 0;
-      margin: 1rem 0;
+      padding: 0.4rem 0;
+      margin: 0.85rem 0;
     }
 
     .katex {
-      font-size: 1.08em;
+      font-size: 1.05em;
     }
 
     /* Status / Banner Cards */
@@ -310,17 +418,64 @@
       to { transform: rotate(360deg); }
     }
 
+    /* Print Mode Styles: Pure Legal Landscape */
     @media print {
-      .top-nav, .nav-actions, .dropzone, #fileInputWrapper {
-        display: none !important;
+      @page {
+        size: legal landscape;
+        margin: 0.35in;
+      }
+      *, *::before, *::after {
+        box-shadow: none !important;
       }
       body {
-        background: #fff;
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 9.5pt;
+        line-height: 1.45;
+      }
+      .top-nav, .dropzone, #statusMessage {
+        display: none !important;
+      }
+      .container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
       .content-card {
-        border: none;
-        box-shadow: none;
-        padding: 0;
+        border: none !important;
+        padding: 0 !important;
+        min-height: auto !important;
+      }
+      /* If columns active during print */
+      .content-card.columns-view #content {
+        column-count: 2;
+        column-gap: 0.4in;
+        column-rule: 1px solid #d0d7de;
+      }
+      pre {
+        background-color: #f6f8fa !important;
+        color: #1f2328 !important;
+        border: 1px solid #d0d7de;
+        padding: 0.5rem;
+      }
+      h1 {
+        font-size: 1.4rem;
+        margin-bottom: 0.3rem;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin-top: 1rem;
+        margin-bottom: 0.3rem;
+      }
+      h3 {
+        font-size: 1rem;
+        background: #f1f5f9 !important;
+        padding: 0.2rem 0.4rem;
+        margin-top: 0.8rem;
+      }
+      .katex {
+        font-size: 0.95em;
       }
     }
   </style>
@@ -330,19 +485,40 @@
   <header class="top-nav">
     <div class="nav-left">
       <a href="index.html" class="back-btn">&larr; Back to Field Guide</a>
-      <span class="nav-title">Linear Algebra &amp; Geometry Cheat Sheet</span>
+      <div class="nav-title">
+        <span>AI/ML Math Cheat Sheet</span>
+        <span class="badge-landscape">Legal Landscape</span>
+      </div>
     </div>
+
     <div class="nav-actions">
-      <label for="filePicker" class="nav-btn" title="Open a local Markdown file">
+      <!-- Layout Mode Selector -->
+      <div class="segmented-control" title="Choose sheet layout mode">
+        <button id="btnLandscape" class="active" onclick="setLayoutMode('landscape')">Legal Landscape (14")</button>
+        <button id="btnColumns" onclick="toggleColumns()">2-Column</button>
+        <button id="btnPortrait" onclick="setLayoutMode('portrait')">Portrait (A4)</button>
+      </div>
+
+      <!-- Text Zoom Control -->
+      <div class="segmented-control" title="Adjust text density">
+        <button onclick="adjustFontSize(-1)" title="Smaller text">A-</button>
+        <button onclick="adjustFontSize(1)" title="Larger text">A+</button>
+      </div>
+
+      <!-- File Picker -->
+      <label for="filePicker" class="nav-btn" title="Open any Markdown file">
         <span>&#128194; Open File</span>
         <input type="file" id="filePicker" accept=".md,.markdown,.txt" style="display: none;" />
       </label>
-      <button class="nav-btn" onclick="window.print()" title="Print or save as PDF">&#128424; Print</button>
+
+      <!-- Print Button configured for Legal Landscape -->
+      <button class="nav-btn" onclick="window.print()" title="Print or save as Legal Landscape PDF">&#128424; Print Legal</button>
     </div>
   </header>
 
-  <div class="container">
-    <div class="content-card">
+  <!-- Content Container (Legal Landscape by default) -->
+  <div id="container" class="container mode-landscape">
+    <div id="contentCard" class="content-card">
       <div id="statusMessage">
         <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-muted);">
           <div class="spinner"></div>
@@ -356,6 +532,62 @@
   <script>
     // Relative path to avoid domain-root 404s when hosted under subdirectories or GitHub Pages
     const MD_FILE_PATH = "MD/aiml_math_cheat_sheet.md";
+
+    // Layout configuration
+    let currentLayout = localStorage.getItem("sheet_layout") || "landscape";
+    let isColumnsEnabled = localStorage.getItem("sheet_columns") === "true";
+    let currentFontSize = parseInt(localStorage.getItem("sheet_font_size")) || 15;
+
+    function applyLayoutSettings() {
+      const container = document.getElementById("container");
+      const contentCard = document.getElementById("contentCard");
+      const btnLandscape = document.getElementById("btnLandscape");
+      const btnPortrait = document.getElementById("btnPortrait");
+      const btnColumns = document.getElementById("btnColumns");
+
+      // Set width mode
+      container.classList.remove("mode-landscape", "mode-portrait", "mode-full");
+      btnLandscape.classList.remove("active");
+      btnPortrait.classList.remove("active");
+
+      if (currentLayout === "portrait") {
+        container.classList.add("mode-portrait");
+        btnPortrait.classList.add("active");
+      } else {
+        container.classList.add("mode-landscape");
+        btnLandscape.classList.add("active");
+      }
+
+      // Column view toggle
+      if (isColumnsEnabled) {
+        contentCard.classList.add("columns-view");
+        btnColumns.classList.add("active");
+      } else {
+        contentCard.classList.remove("columns-view");
+        btnColumns.classList.remove("active");
+      }
+
+      // Font size
+      document.documentElement.style.setProperty("--content-font-size", `${currentFontSize}px`);
+    }
+
+    function setLayoutMode(mode) {
+      currentLayout = mode;
+      localStorage.setItem("sheet_layout", mode);
+      applyLayoutSettings();
+    }
+
+    function toggleColumns() {
+      isColumnsEnabled = !isColumnsEnabled;
+      localStorage.setItem("sheet_columns", isColumnsEnabled);
+      applyLayoutSettings();
+    }
+
+    function adjustFontSize(delta) {
+      currentFontSize = Math.min(20, Math.max(12, currentFontSize + delta));
+      localStorage.setItem("sheet_font_size", currentFontSize);
+      applyLayoutSettings();
+    }
 
     // Configure marked with marked-katex-extension to avoid markdown parsing breaking LaTeX syntax
     if (typeof markedKatex === "function") {
@@ -464,6 +696,8 @@
 
     // Main initialization
     window.addEventListener("DOMContentLoaded", async () => {
+      applyLayoutSettings();
+
       // If opened directly from disk via file:// protocol
       if (window.location.protocol === "file:") {
         showError(
