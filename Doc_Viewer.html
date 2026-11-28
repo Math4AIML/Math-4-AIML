@@ -3,27 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI/ML Math Cheat Sheet Viewer (Legal Landscape)</title>
+  <title>DOCX Notes Viewer (Legal Landscape)</title>
 
-  <!-- KaTeX CSS -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-
-  <!-- Libraries: Marked, KaTeX, and marked-katex-extension -->
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked-katex-extension/lib/index.umd.js"></script>
+  <!-- Mammoth.js for client-side .docx to semantic HTML rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 
   <style>
     /* Print Setup for Legal - Landscape */
     @page {
       size: legal landscape;
-      margin: 0.4in;
+      margin: 0.35in;
     }
 
     :root {
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
       --bg: #f1f5f9;
       --card-bg: #ffffff;
       --text: #1e293b;
@@ -77,15 +71,15 @@
       font-size: 0.85rem;
       font-weight: 600;
       color: var(--primary);
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
       border-radius: 6px;
       text-decoration: none;
       transition: all 0.2s;
     }
 
     .top-nav a.back-btn:hover {
-      background: #dbeafe;
+      background: #e0e7ff;
       color: var(--primary-hover);
     }
 
@@ -159,7 +153,8 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      transition: background 0.2s;
+      text-decoration: none;
+      transition: all 0.2s;
     }
 
     .nav-btn:hover {
@@ -168,7 +163,6 @@
     }
 
     /* Container Modes */
-    /* Mode 1: Legal Landscape (Default) */
     .container {
       margin: 1.5rem auto 3rem auto;
       padding: 0 1.5rem;
@@ -176,7 +170,7 @@
     }
 
     .container.mode-landscape {
-      max-width: 1420px; /* Expansive Legal 14in aspect ratio on desktop */
+      max-width: 1420px; /* Legal 14in aspect ratio on desktop */
       width: 96%;
     }
 
@@ -185,174 +179,120 @@
       width: 92%;
     }
 
-    .container.mode-full {
-      max-width: 98%;
-      width: 98%;
-    }
-
     .content-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 2.2rem 3rem;
       box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.06);
-      min-height: 820px; /* Legal Landscape proportion */
+      min-height: 820px;
     }
 
-    /* Multi-column Cheat Sheet Layout for Legal Landscape */
-    .content-card.columns-view #content {
+    /* Multi-column mode for Word content */
+    .content-card.columns-view #doc-content {
       column-count: 2;
       column-gap: 2.75rem;
       column-rule: 1px solid #e2e8f0;
     }
 
-    .content-card.columns-view #content > h1,
-    .content-card.columns-view #content > p:first-of-type,
-    .content-card.columns-view #content > h2,
-    .content-card.columns-view #content > hr {
+    .content-card.columns-view #doc-content > h1,
+    .content-card.columns-view #doc-content > h2 {
       column-span: all;
     }
 
-    .content-card.columns-view #content h3,
-    .content-card.columns-view #content h4,
-    .content-card.columns-view #content ul,
-    .content-card.columns-view #content ol,
-    .content-card.columns-view #content pre,
-    .content-card.columns-view #content table,
-    .content-card.columns-view #content blockquote,
-    .content-card.columns-view #content .katex-display {
+    .content-card.columns-view #doc-content h3,
+    .content-card.columns-view #doc-content table,
+    .content-card.columns-view #doc-content pre,
+    .content-card.columns-view #doc-content ul,
+    .content-card.columns-view #doc-content ol,
+    .content-card.columns-view #doc-content blockquote {
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    /* Typography & Content Styles */
-    #content {
+    /* Rendered Word Document Typography */
+    #doc-content {
       font-size: var(--content-font-size);
+      line-height: 1.7;
     }
 
-    h1, h2, h3, h4, h5, h6 {
-      color: #0f172a;
-      font-weight: 700;
-      line-height: 1.25;
-      margin-top: 1.6em;
-      margin-bottom: 0.5em;
-    }
-
-    h1 {
+    #doc-content h1 {
       font-size: 1.85rem;
-      margin-top: 0;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 1.5rem;
+      margin-bottom: 0.6rem;
       padding-bottom: 0.5rem;
       border-bottom: 2px solid var(--border);
     }
 
-    h2 {
+    #doc-content h2 {
       font-size: 1.35rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-top: 1.5rem;
+      margin-bottom: 0.4rem;
       padding-bottom: 0.35rem;
       border-bottom: 1px solid var(--border);
-      color: #1e3a8a;
     }
 
-    h3 {
-      font-size: 1.15rem;
+    #doc-content h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
       color: #0f172a;
       background: #f8fafc;
       padding: 0.35rem 0.65rem;
       border-left: 3px solid var(--primary);
       border-radius: 0 4px 4px 0;
-      margin-top: 1.4rem;
+      margin-top: 1.3rem;
+      margin-bottom: 0.4rem;
     }
 
-    p {
+    #doc-content p {
+      margin: 0.75rem 0;
+      color: #1e293b;
+    }
+
+    #doc-content ul, #doc-content ol {
+      padding-left: 1.5rem;
       margin: 0.75rem 0;
     }
 
-    ul, ol {
-      padding-left: 1.4rem;
-      margin: 0.75rem 0;
-    }
-
-    li {
+    #doc-content li {
       margin-bottom: 0.35rem;
+      line-height: 1.6;
     }
 
-    hr {
-      border: 0;
-      height: 1px;
-      background: var(--border);
-      margin: 1.8rem 0;
+    #doc-content strong {
+      font-weight: 700;
+      color: #0f172a;
     }
 
-    table {
-      border-collapse: collapse;
+    #doc-content table {
       width: 100%;
-      margin: 1.25rem 0;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
       font-size: 0.9em;
+      border: 1px solid var(--border);
     }
 
-    th, td {
+    #doc-content th, #doc-content td {
       border: 1px solid var(--border);
-      padding: 0.55rem 0.75rem;
+      padding: 0.6rem 0.8rem;
       text-align: left;
       vertical-align: top;
     }
 
-    th {
-      background: #f8fafc;
-      font-weight: 600;
-      color: #334155;
+    #doc-content tr:first-child td,
+    #doc-content th {
+      background-color: #f8fafc;
+      font-weight: 700;
+      color: #1e293b;
+      border-bottom: 2px solid var(--border);
     }
 
-    tr:nth-child(even) td {
-      background: #fafbfc;
-    }
-
-    /* Code Blocks */
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: 0.88em;
-      background-color: var(--code-bg);
-      padding: 0.15em 0.38em;
-      border-radius: 4px;
-      border: 1px solid #e2e8f0;
-      color: #0f172a;
-    }
-
-    pre {
-      background-color: #0f172a;
-      color: #f8fafc;
-      padding: 0.9rem 1.1rem;
-      overflow-x: auto;
-      border-radius: 6px;
-      margin: 1rem 0;
-      line-height: 1.45;
-    }
-
-    pre code {
-      background: transparent;
-      border: none;
-      padding: 0;
-      color: inherit;
-      font-size: 0.85rem;
-    }
-
-    blockquote {
-      border-left: 3px solid var(--primary);
-      padding-left: 0.85rem;
-      margin: 0.85rem 0;
-      color: #475569;
-      font-style: italic;
-    }
-
-    /* KaTeX equation overflow */
-    .katex-display {
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 0.4rem 0;
-      margin: 0.85rem 0;
-    }
-
-    .katex {
-      font-size: 1.05em;
+    #doc-content tr:nth-child(even) td {
+      background-color: #fafbfc;
     }
 
     /* Status / Banner Cards */
@@ -396,7 +336,7 @@
 
     .dropzone:hover, .dropzone.dragover {
       border-color: var(--primary);
-      background: #eff6ff;
+      background: #eef2ff;
     }
 
     .hidden {
@@ -433,7 +373,7 @@
         font-size: 9.5pt;
         line-height: 1.45;
       }
-      .top-nav, .dropzone, #statusMessage {
+      .top-nav, .dropzone, #status-box {
         display: none !important;
       }
       .container {
@@ -447,46 +387,25 @@
         padding: 0 !important;
         min-height: auto !important;
       }
-      /* If columns active during print */
-      .content-card.columns-view #content {
+      .content-card.columns-view #doc-content {
         column-count: 2;
         column-gap: 0.4in;
         column-rule: 1px solid #d0d7de;
       }
-      pre {
-        background-color: #f6f8fa !important;
-        color: #1f2328 !important;
-        border: 1px solid #d0d7de;
-        padding: 0.5rem;
-      }
-      h1 {
-        font-size: 1.4rem;
-        margin-bottom: 0.3rem;
-      }
-      h2 {
-        font-size: 1.15rem;
-        margin-top: 1rem;
-        margin-bottom: 0.3rem;
-      }
-      h3 {
-        font-size: 1rem;
-        background: #f1f5f9 !important;
-        padding: 0.2rem 0.4rem;
-        margin-top: 0.8rem;
-      }
-      .katex {
-        font-size: 0.95em;
+      table {
+        page-break-inside: avoid;
       }
     }
   </style>
 </head>
+
 <body>
   <!-- Navigation Header -->
   <header class="top-nav">
     <div class="nav-left">
       <a href="index.html" class="back-btn">&larr; Back to Field Guide</a>
       <div class="nav-title">
-        <span>AI/ML Math Cheat Sheet</span>
+        <span id="doc-title">Word Document Viewer</span>
         <span class="badge-landscape">Legal Landscape</span>
       </div>
     </div>
@@ -505,38 +424,40 @@
         <button onclick="adjustFontSize(1)" title="Larger text">A+</button>
       </div>
 
-      <!-- File Picker -->
-      <label for="filePicker" class="nav-btn" title="Open any Markdown file">
-        <span>&#128194; Open File</span>
-        <input type="file" id="filePicker" accept=".md,.markdown,.txt" style="display: none;" />
+      <!-- Switch to Markdown Viewer -->
+      <a href="MD_viewer.html?file=MD/aiml_math_cheat_sheet.md" class="nav-btn" title="View Markdown version">
+        <span>📄</span> View .md
+      </a>
+
+      <!-- Local File Picker -->
+      <label for="file-input" class="nav-btn" title="Open any local .docx file">
+        <span>📂 Open .docx</span>
+        <input id="file-input" type="file" accept=".docx" style="display: none;" />
       </label>
 
       <!-- Print Button configured for Legal Landscape -->
-      <button class="nav-btn" onclick="window.print()" title="Print or save as Legal Landscape PDF">&#128424; Print Legal</button>
+      <button class="nav-btn" onclick="window.print()" title="Print or save as Legal Landscape PDF">🖶 Print Legal</button>
     </div>
   </header>
 
-  <!-- Content Container (Legal Landscape by default) -->
+  <!-- Document Container (Legal Landscape by default) -->
   <div id="container" class="container mode-landscape">
     <div id="contentCard" class="content-card">
-      <div id="statusMessage">
+      <div id="status-box">
         <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-muted);">
           <div class="spinner"></div>
-          <span>Loading cheat sheet content...</span>
+          <span>Loading document content...</span>
         </div>
       </div>
-      <main id="content" class="hidden"></main>
+      <article id="doc-content" class="hidden"></article>
     </div>
   </div>
 
   <script>
-    // Relative path to avoid domain-root 404s when hosted under subdirectories or GitHub Pages
-    const MD_FILE_PATH = "MD/aiml_math_cheat_sheet.md";
-
     // Layout configuration
-    let currentLayout = localStorage.getItem("sheet_layout") || "landscape";
-    let isColumnsEnabled = localStorage.getItem("sheet_columns") === "true";
-    let currentFontSize = parseInt(localStorage.getItem("sheet_font_size")) || 15;
+    let currentLayout = localStorage.getItem("docx_layout") || "landscape";
+    let isColumnsEnabled = localStorage.getItem("docx_columns") === "true";
+    let currentFontSize = parseInt(localStorage.getItem("docx_font_size")) || 15;
 
     function applyLayoutSettings() {
       const container = document.getElementById("container");
@@ -545,8 +466,7 @@
       const btnPortrait = document.getElementById("btnPortrait");
       const btnColumns = document.getElementById("btnColumns");
 
-      // Set width mode
-      container.classList.remove("mode-landscape", "mode-portrait", "mode-full");
+      container.classList.remove("mode-landscape", "mode-portrait");
       btnLandscape.classList.remove("active");
       btnPortrait.classList.remove("active");
 
@@ -558,7 +478,6 @@
         btnLandscape.classList.add("active");
       }
 
-      // Column view toggle
       if (isColumnsEnabled) {
         contentCard.classList.add("columns-view");
         btnColumns.classList.add("active");
@@ -567,162 +486,153 @@
         btnColumns.classList.remove("active");
       }
 
-      // Font size
       document.documentElement.style.setProperty("--content-font-size", `${currentFontSize}px`);
     }
 
     function setLayoutMode(mode) {
       currentLayout = mode;
-      localStorage.setItem("sheet_layout", mode);
+      localStorage.setItem("docx_layout", mode);
       applyLayoutSettings();
     }
 
     function toggleColumns() {
       isColumnsEnabled = !isColumnsEnabled;
-      localStorage.setItem("sheet_columns", isColumnsEnabled);
+      localStorage.setItem("docx_columns", isColumnsEnabled);
       applyLayoutSettings();
     }
 
     function adjustFontSize(delta) {
       currentFontSize = Math.min(20, Math.max(12, currentFontSize + delta));
-      localStorage.setItem("sheet_font_size", currentFontSize);
+      localStorage.setItem("docx_font_size", currentFontSize);
       applyLayoutSettings();
     }
 
-    // Configure marked with marked-katex-extension to avoid markdown parsing breaking LaTeX syntax
-    if (typeof markedKatex === "function") {
-      marked.use(markedKatex({
-        throwOnError: false,
-        nonStandard: true // Supports $...$ single-dollar inline math syntax
-      }));
-    }
-
-    function renderMarkdown(mdText) {
-      const contentEl = document.getElementById("content");
-      const statusEl = document.getElementById("statusMessage");
+    async function renderDocxBuffer(arrayBuffer, fileName) {
+      const statusBox = document.getElementById('status-box');
+      const contentEl = document.getElementById('doc-content');
+      const cleanName = decodeURIComponent(fileName.split('/').pop());
+      document.getElementById('doc-title').textContent = cleanName;
+      document.title = `${cleanName} — DOCX Viewer`;
 
       try {
-        // Parse markdown with KaTeX extension
-        contentEl.innerHTML = marked.parse(mdText);
-
-        // Fallback pass: render any math that might have escaped extension tokenization
-        if (typeof renderMathInElement === "function") {
-          renderMathInElement(contentEl, {
-            delimiters: [
-              { left: "$$", right: "$$", display: true },
-              { left: "$", right: "$", display: false }
-            ],
-            throwOnError: false
-          });
-        }
-
-        statusEl.classList.add("hidden");
-        contentEl.classList.remove("hidden");
+        const result = await mammoth.convertToHtml({ arrayBuffer: arrayBuffer });
+        contentEl.innerHTML = result.value;
+        statusBox.classList.add('hidden');
+        contentEl.classList.remove('hidden');
       } catch (err) {
-        showError("Rendering Error", `Failed to render Markdown with KaTeX: ${err.message}`);
+        showError("Document Parsing Error", `Could not parse .docx file: ${err.message}`, fileName);
       }
     }
 
-    function showError(title, message, isFileProtocolError = false) {
-      const statusEl = document.getElementById("statusMessage");
-      const contentEl = document.getElementById("content");
-      contentEl.classList.add("hidden");
-      statusEl.classList.remove("hidden");
+    function showError(title, message, fileUrl = "", isFileProtocol = false) {
+      const statusBox = document.getElementById('status-box');
+      const contentEl = document.getElementById('doc-content');
+      contentEl.classList.add('hidden');
+      statusBox.classList.remove('hidden');
 
       let protocolTip = "";
-      if (isFileProtocolError || window.location.protocol === "file:") {
+      if (isFileProtocol || window.location.protocol === "file:") {
         protocolTip = `
           <div class="banner info" style="margin-top: 1rem;">
             <div class="banner-title">&#9432; Why did this happen?</div>
             <p>Browsers block local <code>fetch()</code> requests when pages are opened directly from your hard drive via <code>file://</code> due to security (CORS) rules.</p>
             <p style="margin-bottom: 0.5rem;"><strong>How to resolve:</strong></p>
             <ol style="margin-top: 0.2rem; padding-left: 1.25rem;">
-              <li>Use the file picker or drag-and-drop zone below to select <code>MD/aiml_math_cheat_sheet.md</code> directly.</li>
-              <li>Or run a local HTTP server: run <code>npx serve</code> or <code>python -m http.server</code> in this folder and open <code>http://localhost:8000/Cheesheet_viewer.html</code>.</li>
+              <li>Use the file picker or drag & drop zone below to select <code>${decodeURIComponent(fileUrl.split('/').pop() || 'the .docx file')}</code> directly.</li>
+              <li>Or run a local HTTP server: run <code>npx serve</code> or <code>python -m http.server</code> in this folder.</li>
             </ol>
           </div>
         `;
       }
 
-      statusEl.innerHTML = `
+      statusBox.innerHTML = `
         <div class="banner error">
           <div class="banner-title">&#9888; ${title}</div>
           <div>${message}</div>
           ${protocolTip}
           <div id="dropzone" class="dropzone">
-            <p style="margin: 0; font-weight: 600; color: #334155;">&#128196; Click here or drag &amp; drop <code>aiml_math_cheat_sheet.md</code> to view immediately</p>
+            <p style="margin: 0; font-weight: 600; color: #334155;">📄 Click here or drag &amp; drop <code>${decodeURIComponent(fileUrl.split('/').pop() || '.docx file')}</code> to view immediately</p>
             <p style="margin: 0.35rem 0 0 0; font-size: 0.85rem; color: #64748b;">No web server required</p>
           </div>
         </div>
       `;
 
-      // Setup dropzone interactions
-      const dz = document.getElementById("dropzone");
+      const dz = document.getElementById('dropzone');
       if (dz) {
-        dz.addEventListener("click", () => document.getElementById("filePicker").click());
-        dz.addEventListener("dragover", (e) => {
+        dz.addEventListener('click', () => document.getElementById('file-input').click());
+        dz.addEventListener('dragover', (e) => {
           e.preventDefault();
-          dz.classList.add("dragover");
+          dz.classList.add('dragover');
         });
-        dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
-        dz.addEventListener("drop", (e) => {
+        dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+        dz.addEventListener('drop', (e) => {
           e.preventDefault();
-          dz.classList.remove("dragover");
+          dz.classList.remove('dragover');
           if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-            handleFile(e.dataTransfer.files[0]);
+            handleLocalFile(e.dataTransfer.files[0]);
           }
         });
       }
     }
 
-    function handleFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        renderMarkdown(e.target.result);
-      };
-      reader.onerror = () => {
-        showError("File Read Error", "Could not read the selected local file.");
-      };
-      reader.readAsText(file);
-    }
-
-    // Attach file input listener
-    document.getElementById("filePicker").addEventListener("change", (e) => {
-      if (e.target.files && e.target.files.length > 0) {
-        handleFile(e.target.files[0]);
-      }
-    });
-
-    // Main initialization
-    window.addEventListener("DOMContentLoaded", async () => {
-      applyLayoutSettings();
-
-      // If opened directly from disk via file:// protocol
+    async function loadFromUrl(fileUrl) {
       if (window.location.protocol === "file:") {
         showError(
           "Direct file:// access detected",
-          `Browser security restricts automatic fetching of <code>${MD_FILE_PATH}</code> under the <code>file://</code> protocol.`,
+          `Browser security restricts automatic fetching of <code>${fileUrl}</code> under the <code>file://</code> protocol.`,
+          fileUrl,
           true
         );
         return;
       }
 
       try {
-        const res = await fetch(encodeURI(MD_FILE_PATH));
+        let res = await fetch(encodeURI(fileUrl));
+        // Fallback: if not found and path doesn't start with Docs/, try Docs/ prefix
+        if (!res.ok && !fileUrl.startsWith('Docs/')) {
+          const fallbackUrl = `Docs/${fileUrl}`;
+          const fallbackRes = await fetch(encodeURI(fallbackUrl));
+          if (fallbackRes.ok) {
+            res = fallbackRes;
+            fileUrl = fallbackUrl;
+          }
+        }
+
         if (!res.ok) {
           throw new Error(`HTTP ${res.status} (${res.statusText || 'File Not Found'})`);
         }
-        const mdText = await res.text();
-        renderMarkdown(mdText);
+        const buf = await res.arrayBuffer();
+        await renderDocxBuffer(buf, fileUrl);
       } catch (err) {
         const isFileProtocol = window.location.protocol === "file:" || err.message.includes("Failed to fetch");
         showError(
-          `Failed to load "${MD_FILE_PATH}"`,
-          `${err.message}. Ensure the file exists at this relative path.`,
+          `Could not auto-load "${fileUrl}"`,
+          `${err.message}. Verify the file path in the <code>?file=...</code> URL parameter.`,
+          fileUrl,
           isFileProtocol
         );
       }
+    }
+
+    async function handleLocalFile(file) {
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      await renderDocxBuffer(buf, file.name);
+    }
+
+    // Handle manual file picker
+    document.getElementById('file-input').addEventListener('change', async (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        await handleLocalFile(e.target.files[0]);
+      }
+    });
+
+    // Auto-load ?file=... query param
+    window.addEventListener('DOMContentLoaded', () => {
+      applyLayoutSettings();
+      const params = new URLSearchParams(window.location.search);
+      const targetFile = params.get('file') || 'Docs/AIML Math CheetSheet_.docx';
+      loadFromUrl(targetFile);
     });
   </script>
 </body>
