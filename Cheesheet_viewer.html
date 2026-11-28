@@ -1,109 +1,81 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DOCX Notes Viewer — AI/ML Math Cheat Sheet</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Open-Source Mammoth.js (BSD-2-Clause) for full-fidelity .docx -> HTML rendering (tables, lists, headings, bold/italic) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
-        code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
-
-        /* Clean, high-legibility document styling for rendered Word content */
-        #doc-content h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; margin-top: 1.5rem; margin-bottom: 0.75rem; padding-bottom: 0.4rem; border-bottom: 2px solid #e2e8f0; }
-        #doc-content h2 { font-size: 1.25rem; font-weight: 700; color: #1e40af; margin-top: 1.5rem; margin-bottom: 0.5rem; }
-        #doc-content h3 { font-size: 1.05rem; font-weight: 700; color: #0f172a; margin-top: 1.25rem; margin-bottom: 0.35rem; }
-        #doc-content p { margin-bottom: 0.65rem; color: #1e293b; line-height: 1.65; }
-        #doc-content ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.85rem; color: #1e293b; }
-        #doc-content ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 0.85rem; color: #1e293b; }
-        #doc-content li { margin-bottom: 0.3rem; line-height: 1.6; }
-        #doc-content strong { font-weight: 700; color: #0f172a; }
-        #doc-content table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.875rem; display: block; overflow-x: auto; }
-        #doc-content th, #doc-content td { border: 1px solid #cbd5e1; padding: 0.6rem 0.75rem; text-align: left; vertical-align: top; }
-        #doc-content tr:first-child td, #doc-content th { background-color: #f1f5f9; font-weight: 700; color: #0f172a; }
-        #doc-content tr:nth-child(even) { background-color: #f8fafc; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cheat Sheet Viewer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <style>
+    body {
+      max-width: 860px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      color: #1f2328;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1rem 0;
+    }
+    th, td {
+      border: 1px solid #d0d7de;
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    th {
+      background: #f6f8fa;
+    }
+    pre {
+      background: #f6f8fa;
+      padding: 1rem;
+      overflow-x: auto;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased">
+<body>
+  <main id="content">Loading...</main>
 
-    <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <a href="index.html" class="text-xs font-mono px-2.5 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition">
-                    &larr; Interactive Guide
-                </a>
-                <h1 id="doc-title" class="font-bold text-sm sm:text-base text-slate-900 truncate">DOCX Reader</h1>
-            </div>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", async () => {
+      const target = document.getElementById("content");
+      const params = new URLSearchParams(window.location.search);
+      const filePath = params.get("file");
 
-            <!-- Local File Picker Fallback -->
-            <label class="cursor-pointer text-xs font-mono px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md shadow-xs shrink-0 transition">
-                Open Local .docx
-                <input id="file-input" type="file" accept=".docx" class="hidden">
-            </label>
-        </div>
-    </header>
+      if (!filePath || filePath.startsWith("http") || filePath.includes("..")) {
+        target.textContent = "Invalid or missing ?file= parameter.";
+        return;
+      }
 
-    <!-- Document Container -->
-    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6">
-        <div id="status-box" class="bg-white border border-slate-200 rounded-xl p-6 text-center text-sm text-slate-600 shadow-xs">
-            Loading document...
-        </div>
+      try {
+        const res = await fetch(`./${encodeURI(filePath)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const mdText = await res.text();
 
-        <article id="doc-content" class="hidden bg-white border border-slate-200 rounded-xl p-6 sm:p-10 shadow-xs text-sm sm:text-base">
-        </article>
-    </main>
+        target.innerHTML = marked.parse(mdText);
 
-    <script>
-        async function renderDocxBuffer(arrayBuffer, fileName) {
-            const statusBox = document.getElementById('status-box');
-            const contentEl = document.getElementById('doc-content');
-            document.getElementById('doc-title').textContent = fileName;
-
-            try {
-                // Convert .docx ArrayBuffer to full semantic HTML (preserving tables, lists, bold, math symbols)
-                const result = await mammoth.convertToHtml({ arrayBuffer: arrayBuffer });
-                contentEl.innerHTML = result.value;
-                statusBox.classList.add('hidden');
-                contentEl.classList.remove('hidden');
-            } catch (err) {
-                statusBox.innerHTML = `<p class="font-semibold text-red-600">Error parsing .docx: ${err.message}</p>`;
-            }
+        if (typeof renderMathInElement === "function") {
+          renderMathInElement(target, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false }
+            ],
+            throwOnError: false
+          });
         }
-
-        async function loadFromUrl(fileUrl) {
-            const statusBox = document.getElementById('status-box');
-            try {
-                const res = await fetch(fileUrl);
-                if (!res.ok) throw new Error(`HTTP ${res.status} — Could not fetch "${fileUrl}".`);
-                const buf = await res.arrayBuffer();
-                await renderDocxBuffer(buf, decodeURIComponent(fileUrl.split('/').pop()));
-            } catch (err) {
-                statusBox.innerHTML = `
-                    <p class="font-semibold text-slate-800 mb-1">Could not auto-load hosted file: <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">${fileUrl}</code></p>
-                    <p class="text-xs text-slate-500">Note: Browsers block <code>fetch()</code> on local <code>file://</code> URLs. Either host both files on GitHub Pages / local HTTP server, or click <strong>Open Local .docx</strong> in the top right.</p>
-                `;
-            }
-        }
-
-        // Handle manual file picker
-        document.getElementById('file-input').addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const buf = await file.arrayBuffer();
-            await renderDocxBuffer(buf, file.name);
-        });
-
-        // Auto-load ?file=... query param (defaults to AIML Math CheetSheet_.docx)
-        window.onload = () => {
-            const params = new URLSearchParams(window.location.search);
-            const targetFile = params.get('file') || 'AIML Math CheetSheet_.docx';
-            loadFromUrl(targetFile);
-        };
-    </script>
+      } catch (err) {
+        target.textContent = `Failed to load ${filePath}: ${err.message}`;
+      }
+    });
+  </script>
 </body>
 </html>
