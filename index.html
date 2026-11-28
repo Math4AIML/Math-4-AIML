@@ -1,285 +1,1234 @@
-Master Guide to Linear Algebra & Geometry for Machine Learning, translated specifically for a software engineer who hasn't touched math in 15 years.
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI/ML Math for Software Engineers — Interactive Field Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        code, pre, .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        canvas {
+            touch-action: none;
+        }
+        input[type="range"] {
+            accent-color: #2563eb;
+        }
+        /* Subtle custom scrollbar for sidebar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-900">
 
-Module 1: The Data Building Blocks (How ML Sees Data)
-Before a model can learn anything, it has to turn real-world objects (fruits, customers, emails) into arrays of numbers.
+    <!-- Top Sticky Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2 py-0.5 text-xs font-mono font-semibold bg-slate-900 text-white rounded">DEV &rarr; AI/ML</span>
+                <h1 class="font-bold text-slate-900 text-sm sm:text-base truncate">Linear Algebra &amp; Geometry Field Guide</h1>
+            </div>
 
-	Features (x) & Labels (y)
+            <!-- Quick Jump Navigation -->
+            <nav class="hidden md:flex items-center gap-1 text-xs font-medium text-slate-600">
+                <a href="#mod1" class="px-2.5 py-1.5 rounded-md hover:bg-slate-100 hover:text-slate-900 transition">1. Building Blocks</a>
+                <a href="#mod2" class="px-2.5 py-1.5 rounded-md hover:bg-slate-100 hover:text-slate-900 transition">2. Operations</a>
+                <a href="#mod3" class="px-2.5 py-1.5 rounded-md hover:bg-slate-100 hover:text-slate-900 transition">3. Classification</a>
+                <a href="#mod4" class="px-2.5 py-1.5 rounded-md hover:bg-slate-100 hover:text-slate-900 transition">4. Learning</a>
+                <a href="#cheatsheet" class="px-2.5 py-1.5 rounded-md hover:bg-slate-100 hover:text-slate-900 transition">Cheat Sheet</a>
+                <a href="#relief" class="px-2.5 py-1.5 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Why Calculus?</a>
+            </nav>
 
-	Plain English / Terminology:
-	Features (x): The input columns in your database (the independent variables).
-	Labels / Targets (y): The output column you want to predict (the dependent variable).
-	When & Where to Use It: Used at the very beginning of every ML pipeline when preparing your dataset.
-	Formula / Representation:
-Features = [x₁, x₂, ..., xₙ]  |  Label = y
-	Worked Math Example: Predicting if a fruit is an Orange (+1) or a Tangerine (-1). Weight is x_1=150g, diameter is x_2=7cm. Your feature input is [150,7] and your label is y=+1.
-	Real-World AI/ML Code Usage: In scikit-learn or pandas, this is literally splitting your table into X = df[['weight', 'diameter']] and y = df['fruit_type'].
+            <!-- Mobile section selector -->
+            <select aria-label="Jump to section" onchange="if(this.value) location.hash=this.value" class="md:hidden text-xs border border-slate-300 rounded-md px-2 py-1 bg-white text-slate-700">
+                <option value="#mod1">1. Data Blocks (1–4)</option>
+                <option value="#mod2">2. Vector Ops (5–8)</option>
+                <option value="#mod3">3. Classification (9–12)</option>
+                <option value="#mod4">4. Optimization (13–16)</option>
+                <option value="#cheatsheet">1-Min Formula Sheet</option>
+                <option value="#relief">Engineer's Relief (Calculus)</option>
+            </select>
+        </div>
+    </header>
 
-2. Vector (x ⃗)
+    <!-- Intro Banner -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-2">
+        <div class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <p class="text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-1">Zero-Fluff Refresher for Software Engineers</p>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">AI / ML Math Translated to Arrays, Loops &amp; Geometry</h2>
+                <p class="text-sm text-slate-600 mt-1 max-w-3xl">
+                    Haven't touched math in 15 years? Every equation below maps directly to a 1D array, a 2D table, or a simple geometry check. Read the plain-English breakdown on the left and tweak the live interactive graph on the right.
+                </p>
+            </div>
+            <div class="shrink-0 flex flex-wrap gap-2 text-xs font-mono text-slate-500">
+                <span class="px-2.5 py-1 bg-slate-100 rounded-md border border-slate-200">Single-File HTML</span>
+                <span class="px-2.5 py-1 bg-slate-100 rounded-md border border-slate-200">GitHub Pages Ready</span>
+            </div>
+        </div>
+    </div>
 
-	Plain English / Terminology: To a programmer, a vector is just a 1D array of numbers ([150, 7]). To a mathematician, that exact same array is a point on a graph, or an arrow drawn from the center (0, 0) to that point.
-	When & Where to Use It: Every single row of data, image, or word in AI is stored and passed around as a vector.
-	Formula / Equation:
-x⃗ = [x₁, x₂, ..., xₙ]ᵀ
-	Worked Math Example: A customer is 30 years old, earns $50k, and visits 4 times a month. Their vector is x ⃗=[30,50,4]. That's one arrow in a 3D space.
-	Real-World AI/ML Code Usage: x = np.array([30, 50, 4]). Every time you call model.predict(x), you are passing in a vector.
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-12">
 
-3. Vector Length / Norms (L_2 and L_1)
+        <!-- ===================================================================== -->
+        <!-- MODULE 1: THE DATA BUILDING BLOCKS (Items 1 - 4)                      -->
+        <!-- ===================================================================== -->
+        <section id="mod1" class="scroll-mt-20 space-y-5">
+            <div class="border-b border-slate-200 pb-2">
+                <span class="text-xs font-mono font-semibold text-blue-600 uppercase">Module 1</span>
+                <h2 class="text-xl font-bold text-slate-900">The Data Building Blocks (How ML Sees Data)</h2>
+                <p class="text-sm text-slate-600">Before a model can learn anything, it turns real-world objects (fruits, customers, emails) into arrays of numbers.</p>
+            </div>
 
-	Plain English / Terminology: "Norm" (written with double bars ∥x ⃗∥) just means the size or length of the vector from (0, 0).
-	L_2 Norm (Euclidean Distance): Straight-line distance ("as the crow flies") using the Pythagorean theorem.
-	L_1 Norm (Manhattan Distance): Distance measured by walking along a grid ("city blocks"), where you just add the positive numbers together.
-	When & Where to Use It:
-	Measuring how similar two data points are (e.g., finding similar customers).
-	Regularization (L1 Lasso / L2 Ridge): Penalizing a model if its weights get too huge so it doesn't memorize/overfit the training data.
-	Formula / Equation:
-	L_2 Norm: ‖x⃗‖₂ = √(x₁² + x₂² + ... + xₙ²)
-	L_1L₁ Norm: ‖x⃗‖₁ = |x₁| + |x₂| + ... + |xₙ|
-	Worked Math Example: Take vector x ⃗=[3,-4]:
-	L_2 Norm: √(3^2+(-4\)^2 )=√(9+16)=√25=5. (The arrow is 5 units long).
-	L_1L₁ Norm: |3| + |-4| = 3 + 4 = 7. (7 blocks away if walking on a grid).
-	Real-World AI/ML Code Usage: np.linalg.norm(x) in NumPy, or setting LogisticRegression(penalty='l2') in scikit-learn.
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- LEFT: Concepts 1 - 4 -->
+                <div class="lg:col-span-7 space-y-4">
+                    
+                    <!-- 1. Features & Labels -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">1. Features (<code class="text-blue-700">x</code>) &amp; Labels (<code class="text-emerald-700">y</code>)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-slate-100 text-slate-600 rounded">Dataset Prep</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Features (x):</strong> Input columns in your DB table (independent variables).<br>
+                            <strong>Labels / Targets (y):</strong> The output column you want to predict (dependent variable).
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Formula:</span> <code class="text-slate-900">Features = [x₁, x₂, ..., xₙ] &nbsp;|&nbsp; Label = y</code></div>
+                            <div><span class="font-semibold text-slate-700">Example:</span> Fruit classifier: Orange (+1) vs Tangerine (-1). Weight <code class="text-slate-800">x₁=150g</code>, diameter <code class="text-slate-800">x₂=7cm</code> &rarr; input <code class="text-slate-800">[150, 7]</code>, label <code class="text-slate-800">y = +1</code>.</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: X = df[['weight', 'diameter']]; y = df['fruit_type']</div>
+                        </div>
+                    </article>
 
-4. Unit Vector (w ̂)
-	Plain English-Terminology: Any symbol with a "hat" (w ̂) is a Unit Vector. It is the exact same arrow pointing in the exact same direction, but shrunk down so its length is strictly equal to 1.
-	When & Where to Use It: When magnitude/size is noise and you only care about direction/proportions. For example, a 500-word article about Python and a 5,000-word book about Python have different sizes, but the same topic direction.
-Formula / Equation: Divide each number in the vector by the vector's L_2 length:
-w ̂=w ⃗/(∥w ⃗∥)
-Worked Math Example: Given w ⃗=[3,4], we know its length ∥w ⃗∥=5.
+                    <!-- 2. Vector -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">2. Vector (<code class="text-blue-700">x&#8407;</code>)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-slate-100 text-slate-600 rounded">1D Array = Arrow</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            To a programmer, a vector is just a <strong>1D array of numbers</strong> (<code>[150, 7]</code>). To a mathematician, that exact array is a point on a graph, or an arrow drawn from origin <code>(0, 0)</code> to that point. Every row, image, or word in AI is passed around as a vector.
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Formula:</span> <code class="text-slate-900">x&#8407; = [x₁, x₂, ..., xₙ]ᵀ</code></div>
+                            <div><span class="font-semibold text-slate-700">Example:</span> Customer: age 30, income $50k, 4 visits/mo &rarr; <code>x = [30, 50, 4]</code> (one arrow in 3D space).</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: x = np.array([30, 50, 4]); model.predict(x)</div>
+                        </div>
+                    </article>
 
-w ̂=[3/5,4/5]=[0.6,0.8]
+                    <!-- 3. Vector Length / Norms -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">3. Vector Length / Norms (<code>L2</code> and <code>L1</code>)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-slate-100 text-slate-600 rounded">Distance &amp; Regularization</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Norm (<code>‖x‖</code>)</strong> means the size or length of an arrow from <code>(0, 0)</code>. Used to measure similarity and in <strong>L1 Lasso / L2 Ridge regularization</strong> to stop models from memorizing data.<br>
+                            &bull; <strong>L2 Norm (Euclidean):</strong> Straight-line "as the crow flies" distance (Pythagoras).<br>
+                            &bull; <strong>L1 Norm (Manhattan):</strong> Walking along city blocks—just sum absolute values.
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Formulas:</span> <code>‖x&#8407;‖₂ = √(x₁² + x₂² + ... + xₙ²)</code> &nbsp;|&nbsp; <code>‖x&#8407;‖₁ = |x₁| + |x₂| + ... + |xₙ|</code></div>
+                            <div><span class="font-semibold text-slate-700">Example <code>x = [3, -4]</code>:</span> L2 = <code>√(3² + (-4)²) = √25 = 5</code> &nbsp;|&nbsp; L1 = <code>|3| + |-4| = 7</code>.</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: np.linalg.norm(x) | LogisticRegression(penalty='l2')</div>
+                        </div>
+                    </article>
 
-(Check length: √(0.6^2+0.8^2 )=√(0.36+0.64)=√1=1).
-	Real-World AI/ML Code Usage: Normalizing OpenAI/LLM text embeddings before storing them in a Vector Database (like Pinecone or Milvus) using sklearn.preprocessing.normalize(vectors).
+                    <!-- 4. Unit Vector -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">4. Unit Vector (<code class="text-emerald-700">w&#770;</code>)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-slate-100 text-slate-600 rounded">Pure Direction</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Any symbol with a "hat" (<code>w&#770;</code>) is a <strong>Unit Vector</strong>: the exact same arrow pointing in the same direction, shrunk/stretched so its length is strictly <code>1</code>. Used when size is noise (e.g., comparing a 500-word vs. 5,000-word Python article by topic direction).
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Formula:</span> <code>w&#770; = w / ‖w‖</code> (divide each element by L2 length)</div>
+                            <div><span class="font-semibold text-slate-700">Example:</span> <code>w = [3, 4]</code> has length <code>5</code> &rarr; <code>w&#770; = [3/5, 4/5] = [0.6, 0.8]</code> (length <code>√(0.6²+0.8²) = 1</code>).</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: sklearn.preprocessing.normalize(vectors) # Before Pinecone/Milvus</div>
+                        </div>
+                    </article>
 
+                </div>
 
-Module 2: Vector Operations (How ML Combines Data)
+                <!-- RIGHT: Interactive Graph for Module 1 (Vector, L1/L2 Norms, Unit Vector) -->
+                <div class="lg:col-span-5 lg:sticky lg:top-20 bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-mono font-semibold text-blue-600 uppercase">Interactive Lab 1</span>
+                            <h4 class="font-bold text-sm text-slate-900">Vector, L1/L2 Norms &amp; Unit Vector (w&#770;)</h4>
+                        </div>
+                        <button onclick="setLab1(3, 4)" class="text-xs font-mono px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-700">Reset [3, 4]</button>
+                    </div>
 
-5. Matrix Transpose (A^T) & Matrix Multiplication (A⋅B)
-	Plain English / Terminology:
-	Transpose (A^T): Rotating a table so its rows become columns and its columns become rows.
-	Matrix Multiplication: Multiplying two tables together. Golden Rule: You can only multiply two matrices if the inner shapes match (Columns of Matrix 1 == Rows of Matrix 2).
-	When & Where to Use It: Processing an entire batch of 1,000 users at the exact same time on a GPU instead of writing a slow for loop.
-Formula / Equation:
-Shape(m×n)×Shape(n×p)=ResultShape(m×p)
-	Worked Math Example:
-[[1, 2], [3, 4]] × [[5, 6], [7, 8]] = [[(1·5 + 2·7), (1·6 + 2·8)], [(3·5 + 4·7), (3·6 + 4·8)]] = [[19, 22], [43, 50]]
-	Real-World AI/ML Code Usage: In Python/NumPy, A.T transposes a matrix, and A @ B (or np.dot(A, B)) multiplies them. If shapes don't match, PyTorch throws the infamous RuntimeError: mat1 and mat2 shapes cannot be multiplied.
+                    <div class="w-full h-64 bg-slate-50 rounded-lg border border-slate-200 overflow-hidden relative">
+                        <canvas id="canvasLab1" class="w-full h-full block cursor-grab"></canvas>
+                        <span class="absolute bottom-2 left-2 text-[10px] font-mono bg-white/90 px-2 py-0.5 rounded border border-slate-200 text-slate-600">Drag tip or use sliders</span>
+                    </div>
 
-6. The Dot Product (w^T x or w ⃗⋅x ⃗)
-	Plain English / Terminology: The most important operation in AI. Take two arrays of the same length, multiply matching positions together, and sum them all up into a single number. (Why is it written w^T x? Because vectors default to vertical columns (n×1). Transposing the first into a row (1×n) lets their inner dimensions match: (1×n)×(n×1)=(1×1) single number!)
-	When & Where to Use It: Computing a weighted score. Every linear regression, logistic regression, and neural network neuron is just a dot product at its core.
-	Formula / Equation:
-wᵀx = w₁x₁ + w₂x₂ + ... + wₙxₙ
-	Worked Math Example: Loan approval score.
-	Applicant features x ⃗=[Income:5,Credit:2,Debt:1]
-	Model weights w ⃗=[0.4,0.5,-0.3] (Debt has a negative weight because debt is bad).
-	DotProduct=(0.4×5)+(0.5×2)+(-0.3×1)=2.0+1.0-0.3=2.7.
-	Real-World AI/ML Code Usage: score = np.dot(w, x) or torch.matmul(w, x) inside every nn.Linear() layer in PyTorch.
+                    <!-- Controls -->
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <div class="flex justify-between font-mono mb-1"><span>x₁:</span><span id="l1-x1-val" class="font-semibold">3.0</span></div>
+                            <input id="l1-x1" type="range" min="-5" max="5" step="0.5" value="3" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-mono mb-1"><span>x₂:</span><span id="l1-x2-val" class="font-semibold">4.0</span></div>
+                            <input id="l1-x2" type="range" min="-5" max="5" step="0.5" value="4" class="w-full">
+                        </div>
+                    </div>
 
-7. Angles Between Vectors & Cosine Similarity (□cos θ)
-	Plain English / Terminology: Measures whether two arrows point in the same direction, regardless of their length.
-	Score >0 (Acute angle <90^∘): Pointing in similar directions (similar items).
-	Score =0 (Right angle =90^∘): Completely perpendicular / Orthogonal (unrelated items).
-	Score <0 (Obtuse angle >90^∘): Pointing in opposite directions (opposites).
-	When & Where to Use It: Recommendation systems (Netflix/Spotify), Google search, and RAG (Retrieval-Augmented Generation) for LLMs to find relevant documents.
-Formula / Equation: Divide the dot product by the multiplied lengths of both vectors:
-□cos θ=(x^T y)/(∥x ⃗∥⋅∥y ⃗∥)
-	Worked Math Example:
-	Movie A (Action=5, Romance=0) →x ⃗=[5,0], Length ∥x ⃗∥=5.
-	Movie B (Action=4, Romance=3) →y ⃗=[4,3], Length ∥y ⃗∥=√(16+9)=5.
-	DotProductx^T y=(5×4)+(0×3)=20.
-	□cos θ=20/(5×5)=20/25=0.80 (80% directional match — great recommendation!).
-	Real-World AI/ML Code Usage: from sklearn.metrics.pairwise import cosine_similarity to match a user's prompt vector against document vectors.
+                    <!-- Live Readout -->
+                    <div class="bg-slate-50 rounded-lg p-3 border border-slate-200 text-xs font-mono space-y-1.5">
+                        <div class="flex justify-between"><span class="text-slate-600">Vector x&#8407;:</span><span id="l1-vec" class="font-bold text-blue-700">[3.0, 4.0]</span></div>
+                        <div class="flex justify-between"><span class="text-slate-600">L2 Norm ‖x‖₂ (Blue line):</span><span id="l1-l2" class="font-bold text-slate-900">5.00</span></div>
+                        <div class="flex justify-between"><span class="text-slate-600">L1 Norm ‖x‖₁ (Orange path):</span><span id="l1-l1" class="font-bold text-amber-700">7.00</span></div>
+                        <div class="flex justify-between border-t border-slate-200 pt-1.5"><span class="text-slate-600">Unit Vector w&#770; (Green, len=1):</span><span id="l1-unit" class="font-bold text-emerald-700">[0.60, 0.80]</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-8. Vector Projection (The "Shadow")
-	Plain English / Terminology: Imagine shining a flashlight perpendicular to vector w ⃗. The "shadow" that vector x ⃗ casts onto w ⃗ is its projection.
-	When & Where to Use It:
-	Finding the exact perpendicular distance from a data point to a decision boundary line.
-	PCA (Principal Component Analysis): Compressing 1,000 columns down to 2 columns by projecting data onto the most important directions.
-	Formula / Equation:
-	Scalar Projection (Length of the shadow): proj_length=(x^T w)/(∥w ⃗∥)
-	Vector Projection (The actual shadow arrow): proj_w ⃗  (x ⃗)=((x^T w)/(∥w ⃗∥〖^2〗)) w ⃗
-	Worked Math Example: How much of point x ⃗=[2,3] lies along the horizontal x-axis w ⃗=[1,0]?
-	Length of shadow =((2⋅1+3⋅0))/√(1^2+0^2 )=2/1=2.
-	Real-World AI/ML Code Usage: Under the hood of PCA(n_components=2).fit_transform(X) in scikit-learn.
+        <!-- ===================================================================== -->
+        <!-- MODULE 2: VECTOR OPERATIONS (Items 5 - 8)                             -->
+        <!-- ===================================================================== -->
+        <section id="mod2" class="scroll-mt-20 space-y-5">
+            <div class="border-b border-slate-200 pb-2">
+                <span class="text-xs font-mono font-semibold text-blue-600 uppercase">Module 2</span>
+                <h2 class="text-xl font-bold text-slate-900">Vector Operations (How ML Combines Data)</h2>
+                <p class="text-sm text-slate-600">The fast matrix and vector math that powers predictions, similarity search, and dimensionality reduction.</p>
+            </div>
 
-Module 3: Geometry of Classification (Drawing the Line)
-In Machine Learning, Classification just means drawing a fence (boundary) to separate categories (like Spam vs. Not Spam).
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- LEFT: Concepts 5 - 8 -->
+                <div class="lg:col-span-7 space-y-4">
 
-9. Hyperplane (The Decision Boundary)
-	Plain English / Terminology: In high school math, a line is y=mx+c. Why don't we use that in ML? Because y=mx+c cannot draw a vertical line (slope m becomes infinity), and it only works in 2D! Instead, ML writes a line as w_1 x_1+w_2 x_2+w_0=0.
-	In 2D (2 features), the separator is a 1D Line.
-	In 3D (3 features), the separator is a 2D Flat Plane (like a sheet of paper).
-	In n-D (n features), the separator is called a Hyperplane (an (n-1)-dimensional flat surface).
-	When & Where to Use It: The core decision fence inside Logistic Regression, Perceptrons, Support Vector Machines (SVMs), and Neural Networks.
-	Formula / Equation:  wᵀx + w₀ = 0  (Expanded: w₁x₁ + w₂x₂ + ... + wₙxₙ + w₀ = 0)
-	Worked Math Example: Spam filter where x_1= number of links, x_2= count of the word "FREE". The model learns the boundary line 1x_1+1x_2-3=0. Any email where (links+FREE-3)=0 sits dead on the fence.
-	Real-World AI/ML Code Usage: When you train clf = LinearSVC() or LogisticRegression(), the model is simply finding the numbers for this hyperplane.
+                    <!-- 5. Matrix Transpose & Multiplication -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">5. Matrix Transpose (<code>Aᵀ</code>) &amp; Multiplication (<code>A·B</code>)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-slate-100 text-slate-600 rounded">Batch GPU Math</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Transpose (<code>Aᵀ</code>):</strong> Rotating a table so rows become columns and columns become rows.<br>
+                            <strong>Matrix Multiplication:</strong> Multiplying two tables together to process 1,000 users in one GPU op instead of a slow <code>for</code> loop. <strong>Golden Rule:</strong> Inner shapes must match (<code>Cols of A == Rows of B</code>).
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Shape Rule:</span> <code>Shape(m × n) × Shape(n × p) = Result Shape(m × p)</code></div>
+                            <div><span class="font-semibold text-slate-700">Example:</span> <code>[[1,2],[3,4]] × [[5,6],[7,8]] = [[1·5+2·7, 1·6+2·8], [3·5+4·7, 3·6+4·8]] = [[19,22],[43,50]]</code></div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: A.T and A @ B (Mismatch = RuntimeError: mat1 and mat2 shapes cannot be multiplied)</div>
+                        </div>
+                    </article>
 
-10. Weight Vector (w ⃗) & Bias (w_0 / b)
-	Plain English / Terminology: These are the two dials the model tunes during training:
-	Weight Vector (w ⃗): Controls the angle/orientation (tilt) of the boundary line. 
-	Crucial Exam Fact: The weight vector w ⃗ always points strictly perpendicular (90^∘ / orthogonal) to the hyperplane! 
-(Why? Because if you take any two points x_a,x_b on the line, w^T (x_a-x_b)=0, proving the angle between w ⃗ and the line is 90^∘).
-	Bias (w_0 or b): Controls the position (parallel shift) of the line—sliding it closer to or further from the origin (0, 0) without tilting it. If w_0=0, the line is forced to pass right through (0, 0).
-	The "Bias Trick": Programmers hate writing +w_0 separately. So we append a constant 1 to the end of the feature array x ⃗=[x_1,x_2,1] and stick w_0 at the end of the weight array w ⃗=[w_1,w_2,w_0]. Now w^T x+w_0=0 simplifies to just w^T x=0!
-	When & Where to Use It: In every ML model architecture and exam question about how changing parameters affects the decision boundary.
-	Worked Math Example: In 1x_1+2x_2-5=0, the weight vector is w ⃗=[1,2] (the vector [1, 2] sticks straight out of the line at 90^∘), and the bias is w_0=-5.
-	Real-World AI/ML Code Usage: After training a model in scikit-learn, model.coef_ gives you w ⃗ and model.intercept_ gives you w_0.
-11. Halfspaces & Making Predictions (y ̂)
-	Plain English / Terminology: A hyperplane slices your space into two halves called Halfspaces:
-	Positive Halfspace (+): The side of the fence that the arrow w ⃗ points toward (angles -90^∘ to +90^∘).
-	Negative Halfspace (-): The side of the fence behind w ⃗ (angles >90^∘).
-	When & Where to Use It: The actual predict() step! Plug a new data point into the hyperplane equation and look at the sign (+ or -) of the answer.
-	Formula / Equation:
-ŷ = sign(wᵀx + w₀) = +1 if wᵀx + w₀ > 0 (Positive Halfspace), or -1 if wᵀx + w₀ < 0 (Negative Halfspace)
-	Worked Math Example: Using our spam boundary x_1+x_2-3=0:
-	Email A has 3 links and 2 "FREE" words →x ⃗=[3,2].
-	Plug it in: 1(3)+1(2)-3=+2. Since +2>0, it's in the Positive Halfspace → Predict Spam (+1).
-	Real-World AI/ML Code Usage: np.sign(np.dot(w, x) + b).
+                    <!-- 6. The Dot Product -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">6. The Dot Product (<code>wᵀx</code> or <code>w·x</code>)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-blue-50 text-blue-700 rounded">Core of Every Neuron</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Take two arrays of the same length, multiply matching positions, and sum them into a single number. Why <code>wᵀx</code>? Vectors default to vertical columns <code>(n×1)</code>; transposing the first into a row <code>(1×n)</code> lets inner dimensions match: <code>(1×n)×(n×1) = (1×1)</code> scalar score.
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Formula:</span> <code>wᵀx = w₁x₁ + w₂x₂ + ... + wₙxₙ</code></div>
+                            <div><span class="font-semibold text-slate-700">Example:</span> Loan applicant <code>x = [Income:5, Credit:2, Debt:1]</code>, weights <code>w = [0.4, 0.5, -0.3]</code> &rarr; <code>(0.4×5)+(0.5×2)+(-0.3×1) = 2.7</code>.</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: score = np.dot(w, x) # Inside every nn.Linear() layer</div>
+                        </div>
+                    </article>
 
-12. Distances & Margins (SVM Confidence)
-	Plain English / Terminology: How far away is a data point from the decision boundary fence?
-	If a point is far from the line, the model is very confident.
-	If a point is right next to the line, the model is uncertain.
-	Margin: If you draw two parallel lines touching the closest positive point and closest negative point, the empty corridor between them is the Margin. 
-Support Vector Machines (SVMs) try to make this corridor as wide as possible.
-	When & Where to Use It: Calculating model confidence, geometry exam problems, and understanding SVMs.
-	Formula / Equation: (Notice you always divide by the length of the weights ∥w ⃗∥ so the scale of the weights doesn't distort the physical distance!)
+                    <!-- 7. Angles & Cosine Similarity -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">7. Angles &amp; Cosine Similarity (<code>cos θ</code>)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-slate-100 text-slate-600 rounded">RAG &amp; Search</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Measures if two arrows point in the same direction regardless of length (used in Netflix/Spotify recommendations &amp; LLM RAG search):<br>
+                            &bull; <code>Score &gt; 0</code> (Acute &lt;90°): Similar items &nbsp;|&nbsp; <code>Score = 0</code> (90° Orthogonal): Unrelated &nbsp;|&nbsp; <code>Score &lt; 0</code> (Obtuse &gt;90°): Opposites.
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Formula:</span> <code>cos θ = (xᵀy) / (‖x‖ · ‖y‖)</code></div>
+                            <div><span class="font-semibold text-slate-700">Example:</span> Movie A <code>x=[5,0]</code> (len 5), Movie B <code>y=[4,3]</code> (len 5) &rarr; <code>cos θ = 20 / (5×5) = 0.80</code> (80% match).</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: from sklearn.metrics.pairwise import cosine_similarity</div>
+                        </div>
+                    </article>
 
-Distance Type	Formula	What It Tells You
-Origin (0,0) to Line	d_0=(∥w_0∥)/(∥w ⃗∥)	How far the boundary line sits from the center (0, 0).
-Point x ⃗_0 to Line (Signed)	d=(w^T x_0+w_0)/(∥w ⃗∥)	Physical distance + which side it's on (+ or -).
-Point x ⃗_0 to Line (Absolute)	∥d∥=(∥w^T x_0+w_0∥)/(∥w ⃗∥)	Pure positive physical distance to the line.
-Margin (Between 2 Parallel Lines)	Margin=(∥w_0,1-w_0,2∥)/(∥w ⃗∥) (InSVM:2/(∥w ⃗∥))	Width of the safe gap between classes. Maximizing margin = minimizing ∥w ⃗∥.
+                    <!-- 8. Vector Projection -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">8. Vector Projection (The &ldquo;Shadow&rdquo;)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded">PCA &amp; Distances</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Imagine shining a flashlight perpendicular to vector <code>w&#8407;</code>. The &ldquo;shadow&rdquo; that vector <code>x&#8407;</code> casts onto <code>w&#8407;</code> is its projection. Used to find distances to decision boundaries and in <strong>PCA</strong> to compress 1,000 columns down to 2.
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Scalar (Shadow Length):</span> <code>proj_length = (xᵀw) / ‖w&#8407;‖</code></div>
+                            <div><span class="font-semibold text-slate-700">Vector (Shadow Arrow):</span> <code>proj_w(x&#8407;) = ((xᵀw) / ‖w&#8407;‖²) w&#8407;</code></div>
+                            <div><span class="font-semibold text-slate-700">Example:</span> Shadow of <code>x=[2,3]</code> onto horizontal axis <code>w=[1,0]</code> &rarr; <code>(2·1 + 3·0) / √(1²+0²) = 2</code>.</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: PCA(n_components=2).fit_transform(X)</div>
+                        </div>
+                    </article>
 
-	Worked Math Example: Boundary is 3x_1+4x_2-10=0. How far is point x ⃗_0=[4,3] from the line?
-	Find length of w ⃗=[3,4]: ∥w ⃗∥=√(3^2+4^2 )=5.
-	Plug point into line: 3(4)+4(3)-10=12+12-10=14.
-	Divide by ∥w ⃗∥: d=14/5=+2.8units (on the positive side).
-	Real-World AI/ML Code Usage: model.decision_function(X) in scikit-learn computes this exact signed distance score.
+                </div>
 
+                <!-- RIGHT: Interactive Graph for Module 2 (Dot Product, Cosine Angle & Projection Shadow) -->
+                <div class="lg:col-span-5 lg:sticky lg:top-20 bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-mono font-semibold text-blue-600 uppercase">Interactive Lab 2</span>
+                            <h4 class="font-bold text-sm text-slate-900">Dot Product, Angle &amp; Shadow Projection</h4>
+                        </div>
+                        <div class="flex gap-1">
+                            <button onclick="setLab2(2, 3, 1, 0)" class="text-[11px] font-mono px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-700">x=[2,3], w=[1,0]</button>
+                            <button onclick="setLab2(3, 4, 4, 2)" class="text-[11px] font-mono px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-700">Angled</button>
+                        </div>
+                    </div>
 
-Module 4: How the Model Learns (Optimization & Non-Linearity)
-How does the computer automatically find the best weights w ⃗ and bias w_0 without a human guessing them?
+                    <div class="w-full h-64 bg-slate-50 rounded-lg border border-slate-200 overflow-hidden relative">
+                        <canvas id="canvasLab2" class="w-full h-full block cursor-grab"></canvas>
+                        <span class="absolute bottom-2 left-2 text-[10px] font-mono bg-white/90 px-2 py-0.5 rounded border border-slate-200 text-slate-600">Drag red x&#8407; or blue w&#8407; tips</span>
+                    </div>
 
-13. Misclassification, Gain (G), and Loss (L)
-	Plain English / Terminology:
-	Misclassification: When the true label y_i (+1 or -1) and the model's predicted score (w^T x_i+w_0) have opposite signs. If you multiply a positive and a negative together, you always get a negative number (≤0).
-	Why "Naive Gain" Fails: If you just add up all signed distances to score your model, a point at +5 and a point at -5 cancel out to 0!
-	Fixed Gain (G): Multiply each point's signed distance by its true label y_i. That way, a correctly placed negative point (-1×-5=+5) adds positively to the score!
-	Loss Function (L): The negative of Gain (L=-G). It measures how bad the model is. In ML, we always minimize Loss.
-	When & Where to Use It: Evaluating whether the model made a mistake during the training loop.
-	Formula / Equation:
-	Mistake Check: Misclassified if y_i (w^T x_i+w_0)≤0
-	Gain: G=∑ y_i ((w^T x_i+w_0)/(∥w ⃗∥))
-	Loss: L=-G
-	Worked Math Example: True label y=-1, but model score is +2. Check: (-1)×(+2)=-2≤0. Mistake detected!
-	Real-World AI/ML Code Usage: Loss functions like nn.CrossEntropyLoss() or HingeLoss() in PyTorch/TensorFlow.
+                    <!-- Sliders -->
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="space-y-1">
+                            <div class="flex justify-between font-mono text-red-700"><span>x&#8407; (Data):</span><span id="l2-x-txt">[2.0, 3.0]</span></div>
+                            <input id="l2-x1" type="range" min="-4.5" max="4.5" step="0.5" value="2" class="w-full">
+                            <input id="l2-x2" type="range" min="-4.5" max="4.5" step="0.5" value="3" class="w-full">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between font-mono text-blue-700"><span>w&#8407; (Target):</span><span id="l2-w-txt">[1.0, 0.0]</span></div>
+                            <input id="l2-w1" type="range" min="-4.5" max="4.5" step="0.5" value="1" class="w-full">
+                            <input id="l2-w2" type="range" min="-4.5" max="4.5" step="0.5" value="0" class="w-full">
+                        </div>
+                    </div>
 
-14. The Perceptron & Unified Update Rule
-	Plain English / Terminology: The Perceptron is the grandfather of neural networks—an algorithm that learns a straight line to separate two classes. Whenever it finds a misclassified point, it rotates/nudges the weight vector toward a positive point (anti-clockwise) or away from a negative point (clockwise) using one tiny formula.
-	When & Where to Use It: Training linear classifiers on Linearly Separable data (data that can be cleanly split by a straight line).
-Formula / Equation: (Where η "eta" is the learning rate, e.g., 0.1 or 1, controlling step size):
-w ⃗_new=w ⃗_old+η⋅y_i⋅x ⃗_i
+                    <!-- Live Readout -->
+                    <div class="bg-slate-50 rounded-lg p-3 border border-slate-200 text-xs font-mono space-y-1.5">
+                        <div class="flex justify-between"><span class="text-slate-600">Dot Product (xᵀw):</span><span id="l2-dot" class="font-bold text-slate-900">2.00</span></div>
+                        <div class="flex justify-between"><span class="text-slate-600">Cosine Similarity (cos θ):</span><span id="l2-cos" class="font-bold text-indigo-700">0.55 (56.3°)</span></div>
+                        <div class="flex justify-between"><span class="text-slate-600">Shadow Length (Scalar):</span><span id="l2-scalar" class="font-bold text-emerald-700">2.00</span></div>
+                        <div class="flex justify-between border-t border-slate-200 pt-1.5"><span class="text-slate-600">Shadow Arrow proj_w(x&#8407;):</span><span id="l2-proj" class="font-bold text-emerald-700">[2.00, 0.00]</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-w_(0,new)=w_(0,old)+η⋅y_i
-	Worked Math Example: Start with w ⃗=[0,0], w_0=0, learning rate η=1.
-	Point x ⃗=[2,1] has true label y=+1. Current score is 0 (mistake!).
-	Update w ⃗: [0,0]+1⋅(+1)⋅[2,1]=[2,1].
-	Update w_0: 0+1⋅(+1)=1.
-	Test point again with new weights: (2⋅2+1⋅1)+1=+6>0 (Now classified correctly!).
-	Real-World AI/ML Code Usage: In C/Go/Python edge code, this is a simple for loop checking if y * dot(w, x) <= 0: w += lr * y * x.
+        <!-- ===================================================================== -->
+        <!-- MODULE 3: GEOMETRY OF CLASSIFICATION (Items 9 - 12)                   -->
+        <!-- ===================================================================== -->
+        <section id="mod3" class="scroll-mt-20 space-y-5">
+            <div class="border-b border-slate-200 pb-2">
+                <span class="text-xs font-mono font-semibold text-blue-600 uppercase">Module 3</span>
+                <h2 class="text-xl font-bold text-slate-900">Geometry of Classification (Drawing the Line)</h2>
+                <p class="text-sm text-slate-600">Classification simply means drawing a fence (boundary) to separate categories like Spam vs. Not Spam.</p>
+            </div>
 
-15. Gradient Descent
-	Plain English / Terminology: Imagine being stuck on a foggy mountain (the Loss function). You want to reach the valley floor (Zero Loss). You feel which way the ground slopes under your feet (the Gradient / derivative ∇L) and take a step downhill (opposite the slope).
-	When & Where to Use It: The universal engine that trains almost every modern AI model, from Logistic Regression to ChatGPT.
-Formula / Equation:
-w ⃗_new=w ⃗_old-η⋅∇L
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- LEFT: Concepts 9 - 12 -->
+                <div class="lg:col-span-7 space-y-4">
 
-	Worked Math Example: Suppose your error curve is L(w)=w^2. From basic calculus, the slope is ∇L=2w. Start at w=4 with learning rate η=0.1:
-	Step 1: w_new=4-0.1×(2×4)=4-0.8=3.2. (Closer to 0!)
-	Real-World AI/ML Code Usage: optimizer.step() in PyTorch.
+                    <!-- 9. Hyperplane -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">9. Hyperplane (The Decision Boundary)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-slate-100 text-slate-600 rounded">Classifier Fence</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            High school <code>y = mx + c</code> fails on vertical lines (<code>m = ∞</code>) and only works in 2D. ML writes a fence as <code>wᵀx + w₀ = 0</code>: a <strong>1D Line</strong> in 2D, a <strong>2D Flat Plane</strong> in 3D, and an <strong>(n-1)-D Hyperplane</strong> in n-D.
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Formula:</span> <code>wᵀx + w₀ = 0</code> &nbsp;(Expanded: <code>w₁x₁ + w₂x₂ + ... + wₙxₙ + w₀ = 0</code>)</div>
+                            <div><span class="font-semibold text-slate-700">Example:</span> Spam filter (<code>x₁</code>=links, <code>x₂</code>="FREE"): boundary <code>1x₁ + 1x₂ - 3 = 0</code>.</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: clf = LinearSVC() or LogisticRegression()</div>
+                        </div>
+                    </article>
 
-16. Beyond Straight Lines: Feature Transformation & One-vs-Rest (OvR)
-	Plain English / Terminology: What if your data cannot be split by a single straight line?
-	Circular / Non-Linear Data (Feature Transformation): Imagine Red apples are in a circle in the middle, surrounded by a ring of Green apples. No straight line can split them! The Fix: Square your features (z_1=x_1^2,z_2=x_2^2). A circle in 2D (x_1^2+x_2^2=r^2) becomes a straight line (z_1+z_2=r^2) in the squared space!
-	More Than 2 Classes (One-vs-Rest / OvR): A line only has 2 sides. What if you have 3 classes (Apple, Orange, Banana)? The Fix: Train 3 separate lines: Line 1 (Apple vs. Not Apple), Line 2 (Orange vs. Not Orange), Line 3 (Banana vs. Not Banana). Whichever line gives the highest score wins!
-	When & Where to Use It:
-	Feature Transformation: When data is curved/circular (used in Polynomial Regression and Kernel SVMs).
-	One-vs-Rest: Multi-class classification.
-	Worked Math Example (Circular Boundary): Point [0.5,0.5] inside a circle of radius 1 (x_1^2+x_2^2-1=0). Transform to z ⃗=[0.5^2,0.5^2]=[0.25,0.25]. Plug into linear boundary z_1+z_2-1=0.25+0.25-1=-0.5<0 (Inside the circle!).
-	Real-World AI/ML Code Usage: Polynomial Features(degree=2) for circular/curved boundaries, and One Vs RestClassifier(LinearSVC()) for multi-class problems in scikit-learn.
+                    <!-- 10. Weight Vector & Bias -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">10. Weight Vector (<code>w</code>) &amp; Bias (<code>w₀ / b</code>)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-amber-50 text-amber-800 rounded">90° Rule &amp; Bias Trick</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            &bull; <strong>Weight Vector (<code>w</code>):</strong> Controls tilt/angle. <strong>Crucial Fact:</strong> <code>w</code> always points strictly perpendicular (<code>90°</code>) to the boundary line.<br>
+                            &bull; <strong>Bias (<code>w₀</code>):</strong> Controls parallel shift away from <code>(0,0)</code> without tilting. If <code>w₀ = 0</code>, line passes through <code>(0,0)</code>.<br>
+                            &bull; <strong>The &ldquo;Bias Trick&rdquo;:</strong> Append <code>1</code> to <code>x=[x₁,x₂,1]</code> and <code>w₀</code> to <code>w=[w₁,w₂,w₀]</code> so <code>wᵀx + w₀ = 0</code> becomes just <code>wᵀx = 0</code>!
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Example:</span> In <code>1x₁ + 2x₂ - 5 = 0</code>, <code>w = [1, 2]</code> points 90° out of the line, bias <code>w₀ = -5</code>.</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: model.coef_ gives w | model.intercept_ gives w₀</div>
+                        </div>
+                    </article>
 
+                    <!-- 11. Halfspaces & Predictions -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">11. Halfspaces &amp; Making Predictions (<code>y&#770;</code>)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-slate-100 text-slate-600 rounded">Inference Step</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            A hyperplane slices space into two sides: the <strong>Positive Halfspace (+)</strong> where arrow <code>w</code> points, and the <strong>Negative Halfspace (-)</strong> behind <code>w</code>. Plug a point in and check the sign!
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Formula:</span> <code>y&#770; = sign(wᵀx + w₀)</code> &rarr; <code>+1</code> if <code>&gt; 0</code>, else <code>-1</code></div>
+                            <div><span class="font-semibold text-slate-700">Example:</span> Boundary <code>x₁ + x₂ - 3 = 0</code>. Email <code>x=[3, 2]</code> &rarr; <code>1(3) + 1(2) - 3 = +2 &gt; 0</code> &rarr; Spam (+1).</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: np.sign(np.dot(w, x) + b)</div>
+                        </div>
+                    </article>
 
+                    <!-- 12. Distances & Margins -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">12. Distances &amp; Margins (SVM Confidence)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-slate-100 text-slate-600 rounded">Confidence &amp; SVMs</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Points far from the boundary = high confidence. Always divide by <code>‖w‖</code> so scaling weights doesn't fake distance! <strong>Margin</strong> is the empty corridor between parallel lines touching the closest + and - points (SVMs maximize this corridor).
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Origin to Line:</span> <code>d₀ = |w₀| / ‖w‖</code> &nbsp;|&nbsp; <span class="font-semibold text-slate-700">Point x₀ to Line:</span> <code>d = (wᵀx₀ + w₀) / ‖w‖</code></div>
+                            <div><span class="font-semibold text-slate-700">Margin Width:</span> <code>|w₀,₁ - w₀,₂| / ‖w‖</code> (In SVM: <code>2 / ‖w‖</code>)</div>
+                            <div><span class="font-semibold text-slate-700">Example:</span> Line <code>3x₁ + 4x₂ - 10 = 0</code> (<code>‖w‖=5</code>), point <code>x₀=[4,3]</code> &rarr; <code>d = (12+12-10)/5 = +2.8 units</code>.</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: model.decision_function(X)</div>
+                        </div>
+                    </article>
 
+                </div>
 
+                <!-- RIGHT: Interactive Graph for Module 3 (Hyperplane, Normal w, Bias w0, Signed Distance & Halfspaces) -->
+                <div class="lg:col-span-5 lg:sticky lg:top-20 bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-mono font-semibold text-blue-600 uppercase">Interactive Lab 3</span>
+                            <h4 class="font-bold text-sm text-slate-900">Hyperplane, Normal w&#8407;, Bias &amp; Distance</h4>
+                        </div>
+                        <button onclick="setLab3(1, 1, -3, 3, 2)" class="text-[11px] font-mono px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-700">Spam Example</button>
+                    </div>
 
+                    <div class="w-full h-64 bg-slate-50 rounded-lg border border-slate-200 overflow-hidden relative">
+                        <canvas id="canvasLab3" class="w-full h-full block cursor-grab"></canvas>
+                        <span class="absolute bottom-2 left-2 text-[10px] font-mono bg-white/90 px-2 py-0.5 rounded border border-slate-200 text-slate-600">Drag test point x₀ on graph</span>
+                    </div>
 
-Exam Cheat Sheet: 1-Minute Formula Lookup:
+                    <!-- Controls -->
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <div>
+                            <div class="flex justify-between font-mono"><span>w₁:</span><span id="l3-w1-val">1.0</span></div>
+                            <input id="l3-w1" type="range" min="-3" max="3" step="0.5" value="1" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-mono"><span>w₂:</span><span id="l3-w2-val">1.0</span></div>
+                            <input id="l3-w2" type="range" min="-3" max="3" step="0.5" value="1" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-mono"><span>Bias w₀:</span><span id="l3-b-val">-3.0</span></div>
+                            <input id="l3-b" type="range" min="-6" max="6" step="0.5" value="-3" class="w-full">
+                        </div>
+                    </div>
 
-If the Exam Question Asks For...	Use This Formula	Quick Memory Trick
-Length of a vector (x ⃗)	‖x⃗‖ = √(x₁² + x₂² + ...)	Pythagoras (a^2+b^2=c^2)
-Unit vector (w ̂)	w ̂=w ⃗/(∥w ⃗∥)	Divide arrow by its own length
-Dot product (w ⃗,x ⃗)	wᵀx = w₁x₁ + w₂x₂ + ...	Multiply pairs and add them up
-Are two vectors perpendicular (90^∘)?	Check if x^T y=0	Dot product of 0 = 90^∘ angle
-Cosine similarity / Angle	□cos θ=(x^T y)/(∥x ⃗∥∥y ⃗∥)	Dot product divided by both lengths
-Shadow / Projection of x ⃗ onto w ⃗	(x^T w)/(∥w ⃗∥)	Dot product divided by target's length
-Distance from Origin (0,0) to Line	(∥w_0∥)/(∥w ⃗∥)	Bias divided by weight length
-Distance from Point x ⃗ to Line	(w^T x+w_0)/(∥w ⃗∥)	Plug point into line, divide by weight length
-Width of Margin between 2 parallel lines	(∥w_0,1-w_0,2∥)/(∥w ⃗∥)	Subtract biases, divide by weight length
-Did the model misclassify point (x ⃗_i,y_i)?	Check if y_i (w^T x_i+w_0)≤0	Label × Score is negative or zero
-Update weights after a mistake (Perceptron)	w ⃗_new=w ⃗_old+ηy_i x ⃗_i	Old weight + (learning rate × label × input)
+                    <!-- Live Readout -->
+                    <div class="bg-slate-50 rounded-lg p-3 border border-slate-200 text-xs font-mono space-y-1.5">
+                        <div class="flex justify-between"><span class="text-slate-600">Boundary:</span><span id="l3-eq" class="font-bold text-slate-900">1.0x₁ + 1.0x₂ - 3.0 = 0</span></div>
+                        <div class="flex justify-between"><span class="text-slate-600">Test Point x₀:</span><span id="l3-pt" class="font-bold text-slate-900">[3.0, 2.0]</span></div>
+                        <div class="flex justify-between"><span class="text-slate-600">Signed Distance d:</span><span id="l3-dist" class="font-bold text-blue-700">+1.41 units</span></div>
+                        <div class="flex justify-between border-t border-slate-200 pt-1.5"><span class="text-slate-600">Halfspace Prediction:</span><span id="l3-pred" class="font-bold text-emerald-700">+1 (Positive Side)</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
+        <!-- ===================================================================== -->
+        <!-- MODULE 4: HOW THE MODEL LEARNS (Items 13 - 16)                        -->
+        <!-- ===================================================================== -->
+        <section id="mod4" class="scroll-mt-20 space-y-5">
+            <div class="border-b border-slate-200 pb-2">
+                <span class="text-xs font-mono font-semibold text-blue-600 uppercase">Module 4</span>
+                <h2 class="text-xl font-bold text-slate-900">How the Model Learns (Optimization &amp; Non-Linearity)</h2>
+                <p class="text-sm text-slate-600">How the computer automatically tunes weights <code>w</code> and bias <code>w₀</code>—and handles curved data or multiple classes.</p>
+            </div>
 
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- LEFT: Concepts 13 - 16 -->
+                <div class="lg:col-span-7 space-y-4">
 
+                    <!-- 13. Misclassification, Gain & Loss -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">13. Misclassification, Gain (<code>G</code>) &amp; Loss (<code>L</code>)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-slate-100 text-slate-600 rounded">Error Scoring</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Misclassification:</strong> True label <code>yᵢ</code> (+1 or -1) and model score <code>(wᵀxᵢ + w₀)</code> have opposite signs, so their product is <code>≤ 0</code>. Multiplying distance by <code>yᵢ</code> gives positive <strong>Gain (<code>G</code>)</strong> for right answers; <strong>Loss (<code>L = -G</code>)</strong> measures error to minimize.
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Mistake Check:</span> <code>yᵢ(wᵀxᵢ + w₀) ≤ 0</code> &nbsp;|&nbsp; <span class="font-semibold text-slate-700">Loss:</span> <code>L = -G = -yᵢ(wᵀxᵢ + w₀)/‖w‖</code></div>
+                            <div><span class="font-semibold text-slate-700">Example:</span> True label <code>y = -1</code>, score <code>+2</code> &rarr; <code>(-1)×(+2) = -2 ≤ 0</code> (Mistake!).</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: nn.CrossEntropyLoss() or HingeLoss()</div>
+                        </div>
+                    </article>
 
+                    <!-- 14. The Perceptron & Unified Update Rule -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">14. The Perceptron &amp; Unified Update Rule</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-slate-100 text-slate-600 rounded">Line Nudging</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            The grandfather of neural networks. Whenever it hits a misclassified point, it nudges the weight vector toward a positive point or away from a negative point using learning rate <code>η</code> (eta).
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Update Rule:</span> <code>w_new = w_old + η · yᵢ · xᵢ</code> &nbsp;|&nbsp; <code>w₀,new = w₀,old + η · yᵢ</code></div>
+                            <div><span class="font-semibold text-slate-700">Example:</span> Start <code>w=[0,0], w₀=0, η=1</code>. Mistake on <code>x=[2,1], y=+1</code> &rarr; <code>w_new=[2,1], w₀=1</code>. New score: <code>(2·2+1·1)+1 = +6 &gt; 0</code> (Fixed!).</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: if y * np.dot(w, x) &lt;= 0: w += lr * y * x</div>
+                        </div>
+                    </article>
 
+                    <!-- 15. Gradient Descent -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">15. Gradient Descent</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-blue-50 text-blue-700 rounded">Universal AI Engine</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Stuck on a foggy mountain (the Loss curve) trying to reach the valley floor (Zero Loss). Feel which way the ground slopes (the Gradient <code>∇L</code>) and step downhill (opposite the slope). Trains everything from Logistic Regression to ChatGPT.
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Formula:</span> <code>w_new = w_old - η · ∇L</code></div>
+                            <div><span class="font-semibold text-slate-700">Example:</span> Curve <code>L(w) = w²</code> has slope <code>∇L = 2w</code>. Start <code>w = 4, η = 0.1</code> &rarr; <code>w_new = 4 - 0.1(8) = 3.2</code>.</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: optimizer.step() in PyTorch</div>
+                        </div>
+                    </article>
 
+                    <!-- 16. Feature Transformation & One-vs-Rest -->
+                    <article class="bg-white border border-slate-200 rounded-xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">16. Non-Linear Data &amp; One-vs-Rest (<code>OvR</code>)</h3>
+                            <span class="text-[11px] font-mono px-2 py-0.5 bg-slate-100 text-slate-600 rounded">Circles &amp; Multi-Class</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            &bull; <strong>Feature Transformation:</strong> Red points inside a ring of green points can't be split by a straight line. Square your features (<code>z₁=x₁², z₂=x₂²</code>) so circle <code>x₁² + x₂² = r²</code> becomes a straight line <code>z₁ + z₂ = r²</code>!<br>
+                            &bull; <strong>One-vs-Rest (OvR):</strong> For 3+ classes (Apple, Orange, Banana), train 3 separate lines (Apple vs Not-Apple, etc.)—highest score wins.
+                        </p>
+                        <div class="mt-3 p-3 bg-slate-50 rounded-lg border border-slate-200/80 text-xs space-y-1.5">
+                            <div><span class="font-semibold text-slate-700">Example:</span> Point <code>[0.5, 0.5]</code> &rarr; <code>z = [0.25, 0.25]</code> &rarr; <code>0.25 + 0.25 - 1 = -0.5 &lt; 0</code> (Inside radius-1 circle).</div>
+                            <div class="text-slate-600 font-mono pt-1 border-t border-slate-200/70">Code: PolynomialFeatures(degree=2) | OneVsRestClassifier(LinearSVC())</div>
+                        </div>
+                    </article>
 
-You are on the spot and hearing words like "calculus," "trigonometry," and "differentiation" after 15 years away from math sounds way scarier than what is actually happening under the hood.
+                </div>
 
-As a software engineer, think of this transition as moving from a brute-force O(n^3 ) algorithm to an optimized O(n) algorithm.
+                <!-- RIGHT: Interactive Graph for Module 4 (Gradient Descent Stepper + Circular Feature Transform) -->
+                <div class="lg:col-span-5 lg:sticky lg:top-20 bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-mono font-semibold text-blue-600 uppercase">Interactive Lab 4</span>
+                            <h4 class="font-bold text-sm text-slate-900" id="l4-title">Gradient Descent: Stepping Down L(w) = w²</h4>
+                        </div>
+                        <div class="flex gap-1 bg-slate-100 p-0.5 rounded-lg text-[11px] font-mono">
+                            <button id="tab-gd" onclick="switchLab4('gd')" class="px-2 py-1 rounded bg-white shadow-xs font-semibold text-slate-900">Grad Descent</button>
+                            <button id="tab-poly" onclick="switchLab4('poly')" class="px-2 py-1 rounded text-slate-600 hover:text-slate-900">Circle &rarr; Line</button>
+                        </div>
+                    </div>
 
-1. Why the Pure Geometry Approach Eats Too Much CPU
-In the notes we just covered, we looked at the geometric way to classify data. If a computer actually used all of those raw geometric formulas in production on millions of rows, it would choke on three bottlenecks: 
+                    <div class="w-full h-64 bg-slate-50 rounded-lg border border-slate-200 overflow-hidden relative">
+                        <canvas id="canvasLab4" class="w-full h-full block"></canvas>
+                    </div>
 
-	Square Roots & Angles are CPU-Heavy: Calculating exact geometric distances (d=(w^T x+w_0)/(‖w ⃗‖)) or cosine angles (cos⁡θ=(x^T y)/(‖x ⃗‖‖y ⃗‖)) requires computing square roots (√(x_1^2+x_2^2+⋯)) and trig functions on every single step. At the scale of millions of parameters, square roots and trig functions are slow. 
+                    <!-- Mode A: Gradient Descent Controls -->
+                    <div id="controls-gd" class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <div class="flex-1">
+                                <div class="flex justify-between font-mono mb-1"><span>Learning Rate (η):</span><span id="l4-lr-val" class="font-bold">0.15</span></div>
+                                <input id="l4-lr" type="range" min="0.05" max="0.95" step="0.05" value="0.15" class="w-full">
+                            </div>
+                            <div class="flex gap-1.5 pt-3">
+                                <button onclick="stepGD()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-xs">Step &rarr;</button>
+                                <button onclick="resetGD()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-mono rounded-lg">Reset</button>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 rounded-lg p-3 border border-slate-200 text-xs font-mono space-y-1">
+                            <div class="flex justify-between"><span class="text-slate-600">Current Weight w:</span><span id="l4-w" class="font-bold text-blue-700">4.00</span></div>
+                            <div class="flex justify-between"><span class="text-slate-600">Slope (∇L = 2w):</span><span id="l4-grad" class="font-bold text-amber-700">8.00</span></div>
+                            <div class="flex justify-between"><span class="text-slate-600">Current Loss L(w):</span><span id="l4-loss" class="font-bold text-red-600">16.00</span></div>
+                        </div>
+                    </div>
 
-	Exact Matrix Math Scales Poorly: Trying to solve for the best weights in one giant mathematical equation (inverting a huge matrix) takes O(n^3 ) time complexity and blows up your RAM when you have 100,000+ features.
+                    <!-- Mode B: Feature Transformation Controls -->
+                    <div id="controls-poly" class="hidden space-y-2.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-600">View Space:</span>
+                            <div class="flex gap-1.5">
+                                <button id="btn-space-orig" onclick="setPolyView(false)" class="px-2.5 py-1 rounded bg-blue-600 text-white font-semibold">Original (x₁, x₂)</button>
+                                <button id="btn-space-sq" onclick="setPolyView(true)" class="px-2.5 py-1 rounded bg-slate-100 text-slate-700 font-semibold">Squared (z₁=x₁², z₂=x₂²)</button>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 rounded-lg p-3 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+                            In <strong>Original (x₁, x₂)</strong> space, inner red points cannot be split by any straight line. Toggle to <strong>Squared (z₁, z₂)</strong> space and a single straight line cleanly separates them!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-	The Perceptron Loops Forever on Messy Data: The basic Perceptron checks points and makes abrupt jumps (+1 or -1). In the real world, data always has noise and overlap. If no single straight line is 100% perfect, the Perceptron's while loop literally runs forever and never converges. 
+        <!-- ===================================================================== -->
+        <!-- 1-MINUTE EXAM & INTERVIEW FORMULA LOOKUP TABLE                        -->
+        <!-- ===================================================================== -->
+        <section id="cheatsheet" class="scroll-mt-20 space-y-4">
+            <div class="border-b border-slate-200 pb-2">
+                <span class="text-xs font-mono font-semibold text-emerald-600 uppercase">Quick Reference</span>
+                <h2 class="text-xl font-bold text-slate-900">1-Minute Formula Lookup &amp; Memory Tricks</h2>
+            </div>
 
-2. Where Trigonometry Fits In (And Why You Can Relax)
-Why did your tutor bring up trigonometry?
+            <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-900 text-white font-mono text-xs">
+                                <th class="py-3 px-4">If the Question Asks For...</th>
+                                <th class="py-3 px-4">Use This Formula</th>
+                                <th class="py-3 px-4">Quick Memory Trick</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-2.5 px-4 font-medium text-slate-900">Length of a vector (<code>x</code>)</td>
+                                <td class="py-2.5 px-4 font-mono text-blue-700">‖x&#8407;‖ = √(x₁² + x₂² + ...)</td>
+                                <td class="py-2.5 px-4 text-slate-600">Pythagoras (<code>a² + b² = c²</code>)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-2.5 px-4 font-medium text-slate-900">Unit vector (<code>w&#770;</code>)</td>
+                                <td class="py-2.5 px-4 font-mono text-blue-700">w&#770; = w / ‖w‖</td>
+                                <td class="py-2.5 px-4 text-slate-600">Divide arrow by its own length</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-2.5 px-4 font-medium text-slate-900">Dot product (<code>w, x</code>)</td>
+                                <td class="py-2.5 px-4 font-mono text-blue-700">wᵀx = w₁x₁ + w₂x₂ + ...</td>
+                                <td class="py-2.5 px-4 text-slate-600">Multiply pairs and add them up</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-2.5 px-4 font-medium text-slate-900">Are two vectors perpendicular (90°)?</td>
+                                <td class="py-2.5 px-4 font-mono text-blue-700">Check if xᵀy = 0</td>
+                                <td class="py-2.5 px-4 text-slate-600">Dot product of 0 = 90° angle</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-2.5 px-4 font-medium text-slate-900">Cosine similarity / Angle</td>
+                                <td class="py-2.5 px-4 font-mono text-blue-700">cos θ = (xᵀy) / (‖x‖ · ‖y‖)</td>
+                                <td class="py-2.5 px-4 text-slate-600">Dot product divided by both lengths</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-2.5 px-4 font-medium text-slate-900">Shadow / Projection of <code>x</code> onto <code>w</code></td>
+                                <td class="py-2.5 px-4 font-mono text-blue-700">proj_len = (xᵀw) / ‖w‖</td>
+                                <td class="py-2.5 px-4 text-slate-600">Dot product divided by target's length</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-2.5 px-4 font-medium text-slate-900">Distance from Origin <code>(0,0)</code> to Line</td>
+                                <td class="py-2.5 px-4 font-mono text-blue-700">d₀ = |w₀| / ‖w‖</td>
+                                <td class="py-2.5 px-4 text-slate-600">Bias divided by weight length</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-2.5 px-4 font-medium text-slate-900">Distance from Point <code>x</code> to Line</td>
+                                <td class="py-2.5 px-4 font-mono text-blue-700">d = (wᵀx + w₀) / ‖w‖</td>
+                                <td class="py-2.5 px-4 text-slate-600">Plug point into line, divide by weight length</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-2.5 px-4 font-medium text-slate-900">Width of Margin between 2 parallel lines</td>
+                                <td class="py-2.5 px-4 font-mono text-blue-700">|w₀,₁ - w₀,₂| / ‖w‖</td>
+                                <td class="py-2.5 px-4 text-slate-600">Subtract biases, divide by weight length</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-2.5 px-4 font-medium text-slate-900">Did model misclassify <code>(xᵢ, yᵢ)</code>?</td>
+                                <td class="py-2.5 px-4 font-mono text-blue-700">yᵢ(wᵀxᵢ + w₀) ≤ 0</td>
+                                <td class="py-2.5 px-4 text-slate-600">Label × Score is negative or zero</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-2.5 px-4 font-medium text-slate-900">Update weights after mistake (Perceptron)</td>
+                                <td class="py-2.5 px-4 font-mono text-blue-700">w_new = w_old + η yᵢ xᵢ</td>
+                                <td class="py-2.5 px-4 text-slate-600">Old weight + (learning rate × label × input)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
-	To Prove the Dot Product Works: In class, you use cos⁡θ (cosine) to prove on paper why the dot product measures similarity and why the weight vector w ⃗ sits at a 90^∘ angle to the decision boundary (〖cos⁡90〗^∘=0). Once that is proven on the whiteboard, the CPU throws cos⁡θ away and only runs the ultra-fast dot product (w_1 x_1+w_2 x_2+⋯), which is just basic multiplication and addition! 
+        <!-- ===================================================================== -->
+        <!-- THE ENGINEER'S RELIEF: WHY WE SWITCH FROM GEOMETRY TO CALCULUS        -->
+        <!-- ===================================================================== -->
+        <section id="relief" class="scroll-mt-20 space-y-5 pb-12">
+            <div class="border-b border-slate-200 pb-2">
+                <span class="text-xs font-mono font-semibold text-indigo-600 uppercase">The Engineer's Relief</span>
+                <h2 class="text-xl font-bold text-slate-900">Why We Switch from Pure Geometry to Calculus &amp; Trig (The CPU Saver)</h2>
+                <p class="text-sm text-slate-600">Think of this transition as moving from a brute-force <code>O(n³)</code> algorithm to an optimized <code>O(n)</code> pipeline.</p>
+            </div>
 
-	Smooth S-Curves (tanh / Sigmoid): Later in Neural Networks, you will see a function called tanh (hyperbolic tangent). You don't do trig with it—it's just a pre-built function like Math.tanh(x) that squashes huge numbers neatly between -1 and +1.
+            <!-- 3 Cards: Why Geometry is Heavy -> Trig -> Calculus -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+                    <span class="text-xs font-mono font-bold text-red-600">1. THE BOTTLENECK</span>
+                    <h3 class="font-bold text-slate-900 text-sm">Why Pure Geometry Eats CPU</h3>
+                    <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4 leading-relaxed">
+                        <li><strong>Square Roots &amp; Trig are Slow:</strong> Computing <code>‖w‖ = √(w₁² + ...)</code> and <code>cos θ</code> across millions of parameters chokes CPUs.</li>
+                        <li><strong>Matrix Inversion is O(n³):</strong> Exact closed-form solutions blow up RAM at 100k+ features.</li>
+                        <li><strong>Perceptron Loops Forever:</strong> Real-world data is noisy; if no line is 100% perfect, Perceptron's <code>while</code> loop never terminates.</li>
+                    </ul>
+                </div>
 
-	Why We Switch to Calculus & Differentiation (The CPU Saver)
+                <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+                    <span class="text-xs font-mono font-bold text-amber-600">2. TRIGONOMETRY</span>
+                    <h3 class="font-bold text-slate-900 text-sm">Why You Can Relax About Trig</h3>
+                    <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4 leading-relaxed">
+                        <li><strong>Whiteboard Proof Only:</strong> <code>cos θ</code> proves on paper why dot product measures similarity and why <code>w</code> is at 90° (<code>cos 90° = 0</code>). At runtime, the CPU throws <code>cos θ</code> away and runs fast multiply-add!</li>
+                        <li><strong>Smooth S-Curves (<code>tanh</code>):</strong> Just a built-in helper like <code>Math.tanh(x)</code> that squashes numbers neatly between <code>-1</code> and <code>+1</code>.</li>
+                    </ul>
+                </div>
 
-Forget everything you hated about high school calculus. In Machine Learning, Differentiation means one simple thing:
-Differentiation = Finding the slope (rate of change) so we know which direction to tweak our weights.
-Imagine you are tuning a database config parameter w, and your server latency is Loss.
+                <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+                    <span class="text-xs font-mono font-bold text-emerald-600">3. CALCULUS = SLOPE CHECK</span>
+                    <h3 class="font-bold text-slate-900 text-sm">Differentiation = Tuning a Config</h3>
+                    <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4 leading-relaxed">
+                        <li><strong>Rate of Change:</strong> "If I nudge DB config <code>w</code> by <code>+0.01</code>, does latency (Loss) go up or down?" That's 100% of a derivative.</li>
+                        <li><strong>No Cliffs Allowed:</strong> Replaces sharp <code>sign()</code> jumps (infinite/zero slope) with smooth Sigmoid probabilities (<code>0.0</code> to <code>1.0</code>).</li>
+                        <li><strong>Zero Square Roots:</strong> Squared/Log loss derivatives simplify into fast array multiplications.</li>
+                    </ul>
+                </div>
+            </div>
 
-	If you increase w by 0.01 and latency drops, you keep going that way.
-	If latency spikes, you go the opposite way.
-That check—"If I nudge w, does Loss go up or down, and by how much?"—is 100% of what a derivative (differentiation) is.
-Why Differentiation + Calculus is Required:
-	No Cliffs Allowed (Smoothing the Step): In our notes, prediction was a sharp cliff: sign(wᵀx + w₀) immediately jumps from -1 to +1 at zero. On a flat cliff, the slope is 0 everywhere except the edge, where it's infinite—so the computer gets zero feedback on how close it is to being right. Calculus replaces that sharp cliff with a smooth S-curve (called Sigmoid) that outputs a smooth probability (like 0.87 or 0.12), giving the model a gentle hill to slide down.
+            <!-- The Only 4 Calculus Concepts Table -->
+            <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+                <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-bold text-sm text-slate-900">What You Actually Need to Know: The Only 4 Calculus Terms in AI/ML</h3>
+                    <span class="text-xs font-mono text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded border border-indigo-200">PyTorch runs loss.backward() automatically</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 font-mono text-xs border-b border-slate-200">
+                                <th class="py-2.5 px-4">Calculus / Trig Term</th>
+                                <th class="py-2.5 px-4">What It Means in Plain Code</th>
+                                <th class="py-2.5 px-4">Why Your Tutor Will Teach It</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr>
+                                <td class="py-2.5 px-4 font-mono font-semibold text-slate-900">1. Derivative (<code>dL/dw</code>)</td>
+                                <td class="py-2.5 px-4 text-slate-700">Slope of 1 variable: "How much does error <code>L</code> change when I tweak weight <code>w</code>?"</td>
+                                <td class="py-2.5 px-4 text-slate-600">Tells the optimizer whether to add or subtract from <code>w</code>.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-4 font-mono font-semibold text-slate-900">2. Partial Derivative (<code>∂L/∂w₁</code>)</td>
+                                <td class="py-2.5 px-4 text-slate-700">Exact same slope with multiple weights (<code>w₁, w₂, w₃</code>); freeze <code>w₂, w₃</code> as constants while checking <code>w₁</code>.</td>
+                                <td class="py-2.5 px-4 text-slate-600">Put all partial derivatives into an array and you get the <strong>Gradient (<code>∇L</code>)</strong>.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-4 font-mono font-semibold text-slate-900">3. The Chain Rule</td>
+                                <td class="py-2.5 px-4 text-slate-700">If <code>A()</code> calls <code>B()</code> calls <code>C()</code>, total rate of change is <code>slope(A) * slope(B) * slope(C)</code>.</td>
+                                <td class="py-2.5 px-4 text-slate-600">The engine behind <strong>Backpropagation</strong> (how Neural Networks learn).</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-4 font-mono font-semibold text-slate-900">4. Sigmoid (<code>σ</code>) &amp; <code>tanh</code></td>
+                                <td class="py-2.5 px-4 text-slate-700">Built-in functions turning any raw dot-product score (<code>-50</code> to <code>+50</code>) into a smooth probability (<code>0.0</code> to <code>1.0</code>).</td>
+                                <td class="py-2.5 px-4 text-slate-600">Lets us take derivatives smoothly without crashing on sharp <code>-1 / +1</code> jumps.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
-	Dropping the Square Root (‖w ⃗‖): Instead of dividing by ‖w ⃗‖=√(w_1^2+w_2^2 ) to measure error, calculus lets us use squared error or log loss, whose derivatives simplify into clean, lightning-fast array multiplications with zero square roots. 
+    </main>
 
-4. The "Engineer's Relief": What You Actually Need to Know
-You do not need to re-learn 2 years of high school calculus and trigonometry. Out of the entire field of calculus, AI/ML only uses four specific concepts:
+    <!-- ========================================================================= -->
+    <!-- INTERACTIVE CANVAS ENGINES (Lean, Self-Contained Vanilla JS)              -->
+    <!-- ========================================================================= -->
+    <script>
+        // Shared HiDPI Canvas Setup & Grid Drawer
+        function setupCanvas(canvas) {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, w: rect.width, h: rect.height };
+        }
 
-Calculus / Trig Term	What It Means in Plain Code	Why Your Tutor Will Teach It
-1. Derivative (dL/dw)	The slope of 1 variable: "How much does error L change when I tweak weight w?"	Tells the optimizer whether to add or subtract from w.
-2. Partial Derivative (∂L/(∂w_1 ))	The exact same slope, when you have multiple weights (w1, w2, w3). You treat w2 and w3 like frozen constants while checking w1.	Put all partial derivatives into an array and you get the Gradient (∇L).
-3. The Chain Rule	If function A() calls B() which calls C(), the total rate of change is just multiplying their slopes together: slope(A) * slope(B) * slope(C).	This is the entire engine behind Back propagation (how Neural Networks learn).
-4. Sigmoid (σ) & tanh	Built-in math functions that turn any raw dot-product score (-50 to +50) into a smooth probability (0.0 to 1.0).	Lets us take derivatives smoothly without crashing on sharp -1 / +1 jumps.
-And in real-world AI code (PyTorch, TensorFlow, JAX), you never calculate derivatives by hand. You write the forward math (the dot products from your notes), and then you type one line of code—loss.backward()—and the framework calculates all the calculus automatically. 
+        function drawGrid(ctx, w, h, ox, oy, scale) {
+            ctx.clearRect(0, 0, w, h);
+            ctx.lineWidth = 1;
+            const minX = Math.floor(-ox / scale);
+            const maxX = Math.ceil((w - ox) / scale);
+            const minY = Math.floor((oy - h) / scale);
+            const maxY = Math.ceil(oy / scale);
 
-Would you like a quick, painless 5-minute cheat sheet on those 4 Calculus concepts before your next live class so you're already ahead of what your tutor teaches next?
+            for (let gx = minX; gx <= maxX; gx++) {
+                const px = ox + gx * scale;
+                ctx.strokeStyle = gx === 0 ? '#94a3b8' : '#e2e8f0';
+                ctx.lineWidth = gx === 0 ? 1.5 : 1;
+                ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+            }
+            for (let gy = minY; gy <= maxY; gy++) {
+                const py = oy - gy * scale;
+                ctx.strokeStyle = gy === 0 ? '#94a3b8' : '#e2e8f0';
+                ctx.lineWidth = gy === 0 ? 1.5 : 1;
+                ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+            }
+        }
 
+        function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.5, head = 9) {
+            const dx = x2 - x1, dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 2) return;
+            const ang = Math.atan2(dy, dx);
+            const hl = Math.min(head, len * 0.45);
+            ctx.save();
+            ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - hl * 0.7 * Math.cos(ang), y2 - hl * 0.7 * Math.sin(ang));
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - hl * Math.cos(ang - Math.PI / 7), y2 - hl * Math.sin(ang - Math.PI / 7));
+            ctx.lineTo(x2 - hl * Math.cos(ang + Math.PI / 7), y2 - hl * Math.sin(ang + Math.PI / 7));
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+        }
+
+        // -------------------------------------------------------------------------
+        // LAB 1: Vector, L1/L2 Norms & Unit Vector
+        // -------------------------------------------------------------------------
+        const lab1 = { x: 3, y: 4, drag: false };
+        const c1 = document.getElementById('canvasLab1');
+
+        function renderLab1() {
+            const { ctx, w, h } = setupCanvas(c1);
+            const scale = Math.min(w, h) / 11;
+            const ox = w * 0.5, oy = h * 0.55;
+            drawGrid(ctx, w, h, ox, oy, scale);
+
+            const px = ox + lab1.x * scale;
+            const py = oy - lab1.y * scale;
+
+            // L1 Manhattan Path (Orange dashed)
+            ctx.save();
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(px, oy);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+            ctx.restore();
+
+            // Unit Circle reference (subtle)
+            ctx.save();
+            ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([2, 3]);
+            ctx.beginPath(); ctx.arc(ox, oy, scale, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+
+            // L2 Vector Arrow (Blue)
+            drawArrow(ctx, ox, oy, px, py, '#2563eb', 2.8, 10);
+
+            // Unit Vector w_hat (Green, length = 1)
+            const len = Math.hypot(lab1.x, lab1.y);
+            let ux = 0, uy = 0;
+            if (len > 0.01) {
+                ux = lab1.x / len; uy = lab1.y / len;
+                drawArrow(ctx, ox, oy, ox + ux * scale, oy - uy * scale, '#059669', 3.2, 9);
+            }
+
+            // Drag handle
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            // Labels
+            ctx.font = '600 11px JetBrains Mono, monospace';
+            ctx.fillStyle = '#1d4ed8'; ctx.fillText(`x=[${lab1.x.toFixed(1)},${lab1.y.toFixed(1)}]`, px + 8, py - 6);
+            if (len > 0.01) {
+                ctx.fillStyle = '#047857'; ctx.fillText('ŵ (len=1)', ox + ux * scale + 6, oy - uy * scale + 12);
+            }
+
+            // Update DOM readout
+            const l2 = len;
+            const l1 = Math.abs(lab1.x) + Math.abs(lab1.y);
+            document.getElementById('l1-x1').value = lab1.x;
+            document.getElementById('l1-x2').value = lab1.y;
+            document.getElementById('l1-x1-val').textContent = lab1.x.toFixed(1);
+            document.getElementById('l1-x2-val').textContent = lab1.y.toFixed(1);
+            document.getElementById('l1-vec').textContent = `[${lab1.x.toFixed(1)}, ${lab1.y.toFixed(1)}]`;
+            document.getElementById('l1-l2').textContent = l2.toFixed(2);
+            document.getElementById('l1-l1').textContent = l1.toFixed(2);
+            document.getElementById('l1-unit').textContent = len > 0.01 ? `[${ux.toFixed(2)}, ${uy.toFixed(2)}]` : '[0.00, 0.00]';
+        }
+
+        function setLab1(x, y) { lab1.x = x; lab1.y = y; renderLab1(); }
+        document.getElementById('l1-x1').addEventListener('input', e => { lab1.x = parseFloat(e.target.value); renderLab1(); });
+        document.getElementById('l1-x2').addEventListener('input', e => { lab1.y = parseFloat(e.target.value); renderLab1(); });
+
+        c1.addEventListener('pointerdown', e => {
+            const r = c1.getBoundingClientRect();
+            const scale = Math.min(r.width, r.height) / 11;
+            const px = r.width * 0.5 + lab1.x * scale, py = r.height * 0.55 - lab1.y * scale;
+            if (Math.hypot(e.clientX - r.left - px, e.clientY - r.top - py) < 22) lab1.drag = true;
+        });
+        window.addEventListener('pointermove', e => {
+            if (!lab1.drag) return;
+            const r = c1.getBoundingClientRect();
+            const scale = Math.min(r.width, r.height) / 11;
+            lab1.x = Math.max(-5, Math.min(5, Math.round(((e.clientX - r.left - r.width * 0.5) / scale) * 2) / 2));
+            lab1.y = Math.max(-5, Math.min(5, Math.round(((r.height * 0.55 - (e.clientY - r.top)) / scale) * 2) / 2));
+            renderLab1();
+        });
+        window.addEventListener('pointerup', () => lab1.drag = false);
+
+        // -------------------------------------------------------------------------
+        // LAB 2: Dot Product, Cosine Similarity & Shadow Projection
+        // -------------------------------------------------------------------------
+        const lab2 = { x1: 2, x2: 3, w1: 1, w2: 0, drag: null };
+        const c2 = document.getElementById('canvasLab2');
+
+        function renderLab2() {
+            const { ctx, w, h } = setupCanvas(c2);
+            const scale = Math.min(w, h) / 10;
+            const ox = w * 0.45, oy = h * 0.62;
+            drawGrid(ctx, w, h, ox, oy, scale);
+
+            const dot = lab2.x1 * lab2.w1 + lab2.x2 * lab2.w2;
+            const magW2 = lab2.w1 ** 2 + lab2.w2 ** 2;
+            const magW = Math.sqrt(magW2);
+            const magX = Math.hypot(lab2.x1, lab2.x2);
+
+            const scalar = magW > 1e-4 ? dot / magW : 0;
+            const factor = magW2 > 1e-4 ? dot / magW2 : 0;
+            const px = factor * lab2.w1, py = factor * lab2.w2;
+
+            const xC = { x: ox + lab2.x1 * scale, y: oy - lab2.x2 * scale };
+            const wC = { x: ox + lab2.w1 * scale, y: oy - lab2.w2 * scale };
+            const pC = { x: ox + px * scale, y: oy - py * scale };
+
+            // Guide line along w
+            if (magW > 1e-4) {
+                const ux = (wC.x - ox) / (magW * scale), uy = (wC.y - oy) / (magW * scale);
+                ctx.save();
+                ctx.strokeStyle = 'rgba(37, 99, 235, 0.25)'; ctx.setLineDash([4, 4]);
+                ctx.beginPath(); ctx.moveTo(ox - ux * 500, oy - uy * 500); ctx.lineTo(ox + ux * 500, oy + uy * 500); ctx.stroke();
+                ctx.restore();
+
+                // Perpendicular flashlight ray (dashed)
+                ctx.save();
+                ctx.strokeStyle = '#64748b'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.moveTo(xC.x, xC.y); ctx.lineTo(pC.x, pC.y); ctx.stroke();
+                ctx.restore();
+            }
+
+            // Vectors: w (blue), shadow proj (green), x (red)
+            drawArrow(ctx, ox, oy, wC.x, wC.y, '#2563eb', 2.6, 10);
+            if (Math.hypot(pC.x - ox, pC.y - oy) > 2) {
+                drawArrow(ctx, ox, oy, pC.x, pC.y, '#059669', 3.4, 10);
+            }
+            drawArrow(ctx, ox, oy, xC.x, xC.y, '#dc2626', 2.8, 10);
+
+            // Handles
+            [{ p: xC, c: '#dc2626' }, { p: wC, c: '#2563eb' }].forEach(item => {
+                ctx.fillStyle = '#fff'; ctx.strokeStyle = item.c; ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.arc(item.p.x, item.p.y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            });
+
+            // Labels
+            ctx.font = '600 11px JetBrains Mono, monospace';
+            ctx.fillStyle = '#dc2626'; ctx.fillText(`x⃗[${lab2.x1.toFixed(1)},${lab2.x2.toFixed(1)}]`, xC.x + 8, xC.y - 6);
+            ctx.fillStyle = '#2563eb'; ctx.fillText(`w⃗[${lab2.w1.toFixed(1)},${lab2.w2.toFixed(1)}]`, wC.x + 8, wC.y + 14);
+            if (Math.hypot(pC.x - ox, pC.y - oy) > 6) {
+                ctx.fillStyle = '#059669'; ctx.fillText('proj', pC.x - 10, pC.y + 16);
+            }
+
+            // Readouts
+            const cos = (magW > 1e-4 && magX > 1e-4) ? Math.max(-1, Math.min(1, dot / (magW * magX))) : 0;
+            const deg = (Math.acos(cos) * 180) / Math.PI;
+            document.getElementById('l2-x1').value = lab2.x1; document.getElementById('l2-x2').value = lab2.x2;
+            document.getElementById('l2-w1').value = lab2.w1; document.getElementById('l2-w2').value = lab2.w2;
+            document.getElementById('l2-x-txt').textContent = `[${lab2.x1.toFixed(1)}, ${lab2.x2.toFixed(1)}]`;
+            document.getElementById('l2-w-txt').textContent = `[${lab2.w1.toFixed(1)}, ${lab2.w2.toFixed(1)}]`;
+            document.getElementById('l2-dot').textContent = dot.toFixed(2);
+            document.getElementById('l2-cos').textContent = `${cos.toFixed(2)} (${deg.toFixed(1)}°)`;
+            document.getElementById('l2-scalar').textContent = scalar.toFixed(2);
+            document.getElementById('l2-proj').textContent = `[${px.toFixed(2)}, ${py.toFixed(2)}]`;
+        }
+
+        function setLab2(x1, x2, w1, w2) { Object.assign(lab2, { x1, x2, w1, w2 }); renderLab2(); }
+        ['x1', 'x2', 'w1', 'w2'].forEach(k => {
+            document.getElementById('l2-' + k).addEventListener('input', e => {
+                lab2[k] = parseFloat(e.target.value);
+                if (Math.abs(lab2.w1) < 0.1 && Math.abs(lab2.w2) < 0.1) lab2.w1 = 0.5;
+                renderLab2();
+            });
+        });
+
+        c2.addEventListener('pointerdown', e => {
+            const r = c2.getBoundingClientRect();
+            const scale = Math.min(r.width, r.height) / 10;
+            const ox = r.width * 0.45, oy = r.height * 0.62;
+            const mx = e.clientX - r.left, my = e.clientY - r.top;
+            if (Math.hypot(mx - (ox + lab2.x1 * scale), my - (oy - lab2.x2 * scale)) < 20) lab2.drag = 'x';
+            else if (Math.hypot(mx - (ox + lab2.w1 * scale), my - (oy - lab2.w2 * scale)) < 20) lab2.drag = 'w';
+        });
+        window.addEventListener('pointermove', e => {
+            if (!lab2.drag) return;
+            const r = c2.getBoundingClientRect();
+            const scale = Math.min(r.width, r.height) / 10;
+            const ox = r.width * 0.45, oy = r.height * 0.62;
+            const nx = Math.max(-4.5, Math.min(4.5, Math.round(((e.clientX - r.left - ox) / scale) * 2) / 2));
+            const ny = Math.max(-4.5, Math.min(4.5, Math.round(((oy - (e.clientY - r.top)) / scale) * 2) / 2));
+            if (lab2.drag === 'x') { lab2.x1 = nx; lab2.x2 = ny; }
+            else { lab2.w1 = (nx === 0 && ny === 0) ? 0.5 : nx; lab2.w2 = ny; }
+            renderLab2();
+        });
+        window.addEventListener('pointerup', () => lab2.drag = null);
+
+        // -------------------------------------------------------------------------
+        // LAB 3: Hyperplane, Normal Weight Vector w, Bias & Distance
+        // -------------------------------------------------------------------------
+        const lab3 = { w1: 1, w2: 1, b: -3, px: 3, py: 2, drag: false };
+        const c3 = document.getElementById('canvasLab3');
+
+        function renderLab3() {
+            const { ctx, w, h } = setupCanvas(c3);
+            const scale = Math.min(w, h) / 11;
+            const ox = w * 0.5, oy = h * 0.55;
+            drawGrid(ctx, w, h, ox, oy, scale);
+
+            const magW = Math.hypot(lab3.w1, lab3.w2);
+            if (magW > 0.05) {
+                // Find two endpoints of line w1*x + w2*y + b = 0
+                const pts = [];
+                if (Math.abs(lab3.w2) > 0.05) {
+                    pts.push({ x: -8, y: -(lab3.w1 * -8 + lab3.b) / lab3.w2 });
+                    pts.push({ x: 8, y: -(lab3.w1 * 8 + lab3.b) / lab3.w2 });
+                } else {
+                    const lx = -lab3.b / lab3.w1;
+                    pts.push({ x: lx, y: -8 }, { x: lx, y: 8 });
+                }
+
+                const p1 = { x: ox + pts[0].x * scale, y: oy - pts[0].y * scale };
+                const p2 = { x: ox + pts[1].x * scale, y: oy - pts[1].y * scale };
+
+                // Draw Hyperplane Boundary Line
+                ctx.save();
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                ctx.restore();
+
+                // Closest point on line to origin (0,0) -> draw normal w starting from there!
+                const t0 = -lab3.b / (magW * magW);
+                const bx = t0 * lab3.w1, by = t0 * lab3.w2;
+                const bC = { x: ox + bx * scale, y: oy - by * scale };
+                const wEnd = { x: bC.x + (lab3.w1 / magW) * scale * 1.4, y: bC.y - (lab3.w2 / magW) * scale * 1.4 };
+                drawArrow(ctx, bC.x, bC.y, wEnd.x, wEnd.y, '#2563eb', 2.4, 9);
+                ctx.font = '600 11px JetBrains Mono, monospace';
+                ctx.fillStyle = '#2563eb'; ctx.fillText('w⃗ (90°)', wEnd.x + 5, wEnd.y - 4);
+
+                // Perpendicular drop from test point x0 to boundary
+                const rawScore = lab3.w1 * lab3.px + lab3.w2 * lab3.py + lab3.b;
+                const signedDist = rawScore / magW;
+                const footX = lab3.px - (rawScore / (magW * magW)) * lab3.w1;
+                const footY = lab3.py - (rawScore / (magW * magW)) * lab3.w2;
+
+                const ptC = { x: ox + lab3.px * scale, y: oy - lab3.py * scale };
+                const ftC = { x: ox + footX * scale, y: oy - footY * scale };
+
+                ctx.save();
+                ctx.strokeStyle = '#64748b'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(ptC.x, ptC.y); ctx.lineTo(ftC.x, ftC.y); ctx.stroke();
+                ctx.restore();
+
+                // Test Point x0
+                const isPos = rawScore >= 0;
+                ctx.fillStyle = isPos ? '#059669' : '#dc2626';
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(ptC.x, ptC.y, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText(`x₀[${lab3.px.toFixed(1)},${lab3.py.toFixed(1)}]`, ptC.x + 8, ptC.y - 6);
+
+                // Readouts
+                const signB = lab3.b >= 0 ? `+ ${lab3.b.toFixed(1)}` : `- ${Math.abs(lab3.b).toFixed(1)}`;
+                document.getElementById('l3-eq').textContent = `${lab3.w1.toFixed(1)}x₁ + ${lab3.w2.toFixed(1)}x₂ ${signB} = 0`;
+                document.getElementById('l3-pt').textContent = `[${lab3.px.toFixed(1)}, ${lab3.py.toFixed(1)}]`;
+                document.getElementById('l3-dist').textContent = `${signedDist >= 0 ? '+' : ''}${signedDist.toFixed(2)} units`;
+                const predEl = document.getElementById('l3-pred');
+                predEl.textContent = isPos ? '+1 (Positive Halfspace)' : '-1 (Negative Halfspace)';
+                predEl.className = isPos ? 'font-bold text-emerald-700' : 'font-bold text-red-600';
+            }
+
+            document.getElementById('l3-w1').value = lab3.w1; document.getElementById('l3-w1-val').textContent = lab3.w1.toFixed(1);
+            document.getElementById('l3-w2').value = lab3.w2; document.getElementById('l3-w2-val').textContent = lab3.w2.toFixed(1);
+            document.getElementById('l3-b').value = lab3.b; document.getElementById('l3-b-val').textContent = lab3.b.toFixed(1);
+        }
+
+        function setLab3(w1, w2, b, px, py) { Object.assign(lab3, { w1, w2, b, px, py }); renderLab3(); }
+        ['w1', 'w2', 'b'].forEach(k => {
+            document.getElementById('l3-' + k).addEventListener('input', e => {
+                lab3[k] = parseFloat(e.target.value);
+                if (Math.abs(lab3.w1) < 0.1 && Math.abs(lab3.w2) < 0.1) lab3.w1 = 0.5;
+                renderLab3();
+            });
+        });
+
+        c3.addEventListener('pointerdown', e => {
+            const r = c3.getBoundingClientRect();
+            const scale = Math.min(r.width, r.height) / 11;
+            const px = r.width * 0.5 + lab3.px * scale, py = r.height * 0.55 - lab3.py * scale;
+            if (Math.hypot(e.clientX - r.left - px, e.clientY - r.top - py) < 22) lab3.drag = true;
+        });
+        window.addEventListener('pointermove', e => {
+            if (!lab3.drag) return;
+            const r = c3.getBoundingClientRect();
+            const scale = Math.min(r.width, r.height) / 11;
+            lab3.px = Math.max(-5, Math.min(5, Math.round(((e.clientX - r.left - r.width * 0.5) / scale) * 2) / 2));
+            lab3.py = Math.max(-5, Math.min(5, Math.round(((r.height * 0.55 - (e.clientY - r.top)) / scale) * 2) / 2));
+            renderLab3();
+        });
+        window.addEventListener('pointerup', () => lab3.drag = false);
+
+        // -------------------------------------------------------------------------
+        // LAB 4: Gradient Descent Curve & Circular Feature Transformation
+        // -------------------------------------------------------------------------
+        const lab4 = { mode: 'gd', w: 4.0, lr: 0.15, history: [4.0], squared: false };
+        const c4 = document.getElementById('canvasLab4');
+
+        // Sample points for Circle vs Line demo
+        const ringPoints = [
+            { x: 0.4, y: 0.3, cls: 1 }, { x: -0.5, y: 0.2, cls: 1 }, { x: 0.1, y: -0.6, cls: 1 }, { x: -0.3, y: -0.4, cls: 1 },
+            { x: 1.2, y: 0.8, cls: -1 }, { x: -1.3, y: 0.7, cls: -1 }, { x: 0.9, y: -1.1, cls: -1 }, { x: -1.1, y: -1.0, cls: -1 }
+        ];
+
+        function renderLab4() {
+            const { ctx, w, h } = setupCanvas(c4);
+            ctx.clearRect(0, 0, w, h);
+
+            if (lab4.mode === 'gd') {
+                // Draw L(w) = w^2 parabola
+                const ox = w * 0.5, oy = h * 0.85;
+                const sx = w / 10, sy = (h * 0.72) / 18;
+                drawGrid(ctx, w, h, ox, oy, sx);
+
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                for (let wx = -4.5; wx <= 4.5; wx += 0.1) {
+                    const px = ox + wx * sx, py = oy - (wx * wx) * sy;
+                    if (wx === -4.5) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // History trail
+                lab4.history.forEach((hw, idx) => {
+                    const px = ox + hw * sx, py = oy - (hw * hw) * sy;
+                    ctx.fillStyle = idx === lab4.history.length - 1 ? '#dc2626' : 'rgba(37,99,235,0.45)';
+                    ctx.beginPath(); ctx.arc(px, py, idx === lab4.history.length - 1 ? 6 : 3.5, 0, Math.PI * 2); ctx.fill();
+                });
+
+                // Tangent slope line at current w
+                const curX = ox + lab4.w * sx, curY = oy - (lab4.w * lab4.w) * sy;
+                const grad = 2 * lab4.w;
+                ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.moveTo(ox + (lab4.w - 1) * sx, oy - (lab4.w * lab4.w - grad) * sy);
+                ctx.lineTo(ox + (lab4.w + 1) * sx, oy - (lab4.w * lab4.w + grad) * sy);
+                ctx.stroke(); ctx.setLineDash([]);
+
+                ctx.font = '600 11px JetBrains Mono, monospace';
+                ctx.fillStyle = '#0f172a'; ctx.fillText('Loss L(w) = w²', 12, 20);
+                ctx.fillStyle = '#dc2626'; ctx.fillText(`w=${lab4.w.toFixed(2)}`, curX + 8, curY - 6);
+
+                document.getElementById('l4-w').textContent = lab4.w.toFixed(2);
+                document.getElementById('l4-grad').textContent = grad.toFixed(2);
+                document.getElementById('l4-loss').textContent = (lab4.w * lab4.w).toFixed(2);
+            } else {
+                // Feature Transformation: Original (x1, x2) vs Squared (z1=x1^2, z2=x2^2)
+                if (!lab4.squared) {
+                    const ox = w * 0.5, oy = h * 0.5, scale = Math.min(w, h) / 3.6;
+                    drawGrid(ctx, w, h, ox, oy, scale);
+                    // Circle radius 1
+                    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+                    ctx.beginPath(); ctx.arc(ox, oy, scale, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+
+                    ringPoints.forEach(p => {
+                        ctx.fillStyle = p.cls === 1 ? '#dc2626' : '#059669';
+                        ctx.beginPath(); ctx.arc(ox + p.x * scale, oy - p.y * scale, 5.5, 0, Math.PI * 2); ctx.fill();
+                    });
+                    ctx.font = '600 11px JetBrains Mono, monospace';
+                    ctx.fillStyle = '#1e293b'; ctx.fillText('Circle: x₁² + x₂² = 1 (Not linearly separable)', 12, 20);
+                } else {
+                    const ox = w * 0.18, oy = h * 0.82, scale = Math.min(w, h) / 2.6;
+                    drawGrid(ctx, w, h, ox, oy, scale);
+                    // Straight line z1 + z2 = 1
+                    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(ox + 0 * scale, oy - 1 * scale);
+                    ctx.lineTo(ox + 1 * scale, oy - 0 * scale);
+                    ctx.stroke();
+
+                    ringPoints.forEach(p => {
+                        const z1 = p.x * p.x, z2 = p.y * p.y;
+                        ctx.fillStyle = p.cls === 1 ? '#dc2626' : '#059669';
+                        ctx.beginPath(); ctx.arc(ox + z1 * scale, oy - z2 * scale, 5.5, 0, Math.PI * 2); ctx.fill();
+                    });
+                    ctx.font = '600 11px JetBrains Mono, monospace';
+                    ctx.fillStyle = '#1e293b'; ctx.fillText('Line: z₁ + z₂ = 1 (Cleanly split by straight line!)', 12, 20);
+                }
+            }
+        }
+
+        function switchLab4(mode) {
+            lab4.mode = mode;
+            document.getElementById('controls-gd').classList.toggle('hidden', mode !== 'gd');
+            document.getElementById('controls-poly').classList.toggle('hidden', mode !== 'poly');
+            document.getElementById('tab-gd').className = mode === 'gd' ? 'px-2 py-1 rounded bg-white shadow-xs font-semibold text-slate-900' : 'px-2 py-1 rounded text-slate-600';
+            document.getElementById('tab-poly').className = mode === 'poly' ? 'px-2 py-1 rounded bg-white shadow-xs font-semibold text-slate-900' : 'px-2 py-1 rounded text-slate-600';
+            document.getElementById('l4-title').textContent = mode === 'gd' ? 'Gradient Descent: Stepping Down L(w) = w²' : 'Feature Transform: Circle → Straight Line';
+            renderLab4();
+        }
+
+        function stepGD() {
+            const grad = 2 * lab4.w;
+            lab4.w = lab4.w - lab4.lr * grad;
+            lab4.history.push(lab4.w);
+            renderLab4();
+        }
+        function resetGD() { lab4.w = 4.0; lab4.history = [4.0]; renderLab4(); }
+        document.getElementById('l4-lr').addEventListener('input', e => {
+            lab4.lr = parseFloat(e.target.value);
+            document.getElementById('l4-lr-val').textContent = lab4.lr.toFixed(2);
+        });
+
+        function setPolyView(sq) {
+            lab4.squared = sq;
+            document.getElementById('btn-space-orig').className = !sq ? 'px-2.5 py-1 rounded bg-blue-600 text-white font-semibold' : 'px-2.5 py-1 rounded bg-slate-100 text-slate-700 font-semibold';
+            document.getElementById('btn-space-sq').className = sq ? 'px-2.5 py-1 rounded bg-blue-600 text-white font-semibold' : 'px-2.5 py-1 rounded bg-slate-100 text-slate-700 font-semibold';
+            renderLab4();
+        }
+
+        // Render all labs on load & resize
+        function renderAll() { renderLab1(); renderLab2(); renderLab3(); renderLab4(); }
+        window.addEventListener('resize', renderAll);
+        window.onload = renderAll;
+    </script>
+</body>
+</html>
