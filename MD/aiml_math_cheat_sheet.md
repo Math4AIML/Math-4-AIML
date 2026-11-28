@@ -217,9 +217,11 @@ How does the computer automatically find the best weights $w$ and bias $w_0$ wit
   * **Loss Function ($L$):** The negative of Gain ($L = -G$). It measures how bad the model is. In ML, we always minimize Loss.
 * **When & Where to Use It:** Evaluating whether the model made a mistake during the training loop.
 * **Formula / Equation:**
-  * **Mistake Check:** Misclassified if $y_i(w^T x_i + w_0) \le 0$
-  * **Gain:** $G = y_i \frac{w^T x_i + w_0}{\|w\|}$
-  * **Loss:** $L = -G$
+  * **Mistake / Misclassification Check:** Misclassified if $y_i(w^T x_i + w_0) \le 0$
+  * **Total Gain Function ($G$):**
+    $$G = \sum_{i=1}^{N} y_i \frac{w^T x_i + w_0}{\Vert{}\vec{w}\Vert{}}$$
+  * **Total Loss Function ($L$):**
+    $$L = -G = -\sum_{i=1}^{N} y_i \frac{w^T x_i + w_0}{\Vert{}\vec{w}\Vert{}} = \sum_{i=1}^{N} -y_i \frac{w^T x_i + w_0}{\Vert{}\vec{w}\Vert{}}$$
 * **Worked Math Example:** True label $y = -1$, but model score is $+2$. Check: $(-1) \times (+2) = -2 \le 0$. Mistake detected!
 * **Real-World AI/ML Code Usage:** Loss functions like `nn.CrossEntropyLoss()` or `HingeLoss()` in PyTorch/TensorFlow.
 

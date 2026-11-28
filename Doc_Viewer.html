@@ -5,7 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DOCX Notes Viewer (Legal Landscape)</title>
 
-  <!-- Mammoth.js for client-side .docx to semantic HTML rendering -->
+  <!-- JSZip (Required by docx-preview to unpack Office XML) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <!-- docx-preview: High-fidelity renderer converting Office Math (oMath) -> Semantic MathML -->
+  <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js"></script>
+
+  <!-- KaTeX for formula rendering & styling of math expressions -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Mammoth.js as secondary fallback -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 
   <style>
@@ -205,17 +216,80 @@
     .content-card.columns-view #doc-content pre,
     .content-card.columns-view #doc-content ul,
     .content-card.columns-view #doc-content ol,
-    .content-card.columns-view #doc-content blockquote {
+    .content-card.columns-view #doc-content blockquote,
+    .content-card.columns-view #doc-content math {
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    /* Rendered Word Document Typography */
+    /* Rendered Word Document Typography & MathML Styles */
     #doc-content {
       font-size: var(--content-font-size);
       line-height: 1.7;
     }
 
+    /* MathML Formula Styling: ensures crisp typography for converted OMML */
+    math {
+      font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", KaTeX_Math, serif;
+      font-size: 1.15em;
+      line-height: 1;
+      direction: ltr;
+    }
+
+    math[display="block"], math[mode="display"] {
+      display: block;
+      margin: 0.85rem 0;
+      padding: 0.5rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      text-align: center;
+    }
+
+    /* docx-preview layout resets so it seamlessly blends with legal landscape card */
+    .docx-render {
+      background: transparent !important;
+      padding: 0 !important;
+      color: inherit !important;
+      font-family: inherit !important;
+    }
+
+    .docx-render > section.docx {
+      box-shadow: none !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: auto !important;
+      background: transparent !important;
+    }
+
+    .docx-render article {
+      margin-bottom: 1.5rem;
+    }
+
+    .docx-render table {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 1.25rem 0 !important;
+      border-collapse: collapse !important;
+      font-size: 0.9em;
+    }
+
+    .docx-render th, .docx-render td {
+      border: 1px solid var(--border) !important;
+      padding: 0.55rem 0.75rem !important;
+      text-align: left !important;
+      vertical-align: top !important;
+    }
+
+    .docx-render tr:first-child td,
+    .docx-render th {
+      background-color: #f8fafc !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+    }
+
+    /* General Typography when fallback Mammoth renders */
     #doc-content h1 {
       font-size: 1.85rem;
       font-weight: 700;
@@ -293,6 +367,18 @@
 
     #doc-content tr:nth-child(even) td {
       background-color: #fafbfc;
+    }
+
+    /* KaTeX equation overflow */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.4rem 0;
+      margin: 0.85rem 0;
+    }
+
+    .katex {
+      font-size: 1.05em;
     }
 
     /* Status / Banner Cards */
@@ -446,7 +532,7 @@
       <div id="status-box">
         <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-muted);">
           <div class="spinner"></div>
-          <span>Loading document content...</span>
+          <span>Loading document and converting formulas...</span>
         </div>
       </div>
       <article id="doc-content" class="hidden"></article>
@@ -514,13 +600,64 @@
       document.getElementById('doc-title').textContent = cleanName;
       document.title = `${cleanName} — DOCX Viewer`;
 
+      contentEl.innerHTML = "";
+
       try {
-        const result = await mammoth.convertToHtml({ arrayBuffer: arrayBuffer });
-        contentEl.innerHTML = result.value;
+        // High-Fidelity Rendering: docx-preview natively converts Office Math (oMath) to MathML
+        if (typeof docx !== "undefined" && typeof docx.renderAsync === "function") {
+          await docx.renderAsync(arrayBuffer, contentEl, null, {
+            className: "docx-render",
+            inWrapper: false,
+            ignoreWidth: false,
+            ignoreHeight: false,
+            ignoreFonts: false,
+            breakPages: false, // continuous flow suited for landscape reading
+            useBase64URL: true,
+            renderHeaders: true,
+            renderFooters: true,
+            renderFootnotes: true,
+            renderEndnotes: true
+          });
+        } else {
+          // Secondary fallback to Mammoth
+          const result = await mammoth.convertToHtml({ arrayBuffer: arrayBuffer });
+          contentEl.innerHTML = result.value;
+        }
+
+        // Render any LaTeX delimiters ($...$ or $$...$$) present in text
+        if (typeof renderMathInElement === "function") {
+          renderMathInElement(contentEl, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false }
+            ],
+            throwOnError: false
+          });
+        }
+
         statusBox.classList.add('hidden');
         contentEl.classList.remove('hidden');
       } catch (err) {
-        showError("Document Parsing Error", `Could not parse .docx file: ${err.message}`, fileName);
+        console.warn("docx-preview failed, attempting mammoth fallback:", err);
+        try {
+          const result = await mammoth.convertToHtml({ arrayBuffer: arrayBuffer });
+          contentEl.innerHTML = result.value;
+
+          if (typeof renderMathInElement === "function") {
+            renderMathInElement(contentEl, {
+              delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false }
+              ],
+              throwOnError: false
+            });
+          }
+
+          statusBox.classList.add('hidden');
+          contentEl.classList.remove('hidden');
+        } catch (mErr) {
+          showError("Document Parsing Error", `Could not render .docx: ${err.message || mErr.message}`, fileName);
+        }
       }
     }
 
